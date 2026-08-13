@@ -1,0 +1,120 @@
+{
+  "dashboard": {
+    "title": "Voice Pipeline Microservice Monitoring",
+    "tags": ["voice-pipeline", "microservice", "dev"],
+    "timezone": "browser",
+    "refresh": "30s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Request Rate (req/s)",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(rate(voice_http_requests_total{handler!=\"/metrics\"}[5m])) by (handler, method)",
+            "legendFormat": "{{method}} {{handler}}"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Request Latency (P95, P99)",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(voice_http_request_duration_highr_seconds_bucket[5m]))",
+            "legendFormat": "p95"
+          },
+          {
+            "expr": "histogram_quantile(0.99, rate(voice_http_request_duration_highr_seconds_bucket[5m]))",
+            "legendFormat": "p99"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "CPU Usage per Pod (%)",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "rate(container_cpu_usage_seconds_total{namespace=\"dev\",pod=~\"voice-pipeline-microservice.*\",container!=\"\"}[5m]) * 100",
+            "legendFormat": "{{pod}}"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Memory Usage per Pod (GB)",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+        "targets": [
+          {
+            "expr": "container_memory_working_set_bytes{namespace=\"dev\",pod=~\"voice-pipeline-microservice.*\",container!=\"\"} / 1024 / 1024 / 1024",
+            "legendFormat": "{{pod}}"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Ephemeral Storage per Pod (GB)",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+        "targets": [
+          {
+            "expr": "container_fs_usage_bytes{namespace=\"dev\",pod=~\"voice-pipeline-microservice.*\",container!=\"\"} / 1024 / 1024 / 1024",
+            "legendFormat": "{{pod}}"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Active Calls",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+        "targets": [
+          {
+            "expr": "voice_active_calls",
+            "legendFormat": "Active Calls"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Error Rate (%)",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+        "targets": [
+          {
+            "expr": "(sum(rate(voice_http_requests_total{status=~\"4..|5..\",handler!=\"/metrics\"}[5m])) / sum(rate(voice_http_requests_total{handler!=\"/metrics\"}[5m]))) * 100",
+            "legendFormat": "Error Rate"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Pod Count",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 12, "y": 24},
+        "targets": [
+          {
+            "expr": "count(up{job=\"voice-pipeline-microservice\"})"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "WebSocket Connections",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 18, "y": 24},
+        "targets": [
+          {
+            "expr": "voice_websocket_connections"
+          }
+        ]
+      }
+    ]
+  }
+}

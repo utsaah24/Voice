@@ -1,0 +1,468 @@
+2025-12-16 21:08:54.565 | INFO     | pipecat:<module>:14 - ᓚᘏᗢ Pipecat 0.0.97 (Python 3.12.3 (main, Nov  6 2025, 13:44:16) [GCC 13.3.0]) ᓚᘏᗢ
+/root/voice-pipeline-microservice/pipecat_service_simple.py:17: DeprecationWarning: Module `pipecat.transports.network.fastapi_websocket` is deprecated, use `pipecat.transports.websocket.fastapi` instead.
+  from pipecat.transports.network.fastapi_websocket import FastAPIWebsocketTransport, FastAPIWebsocketParams
+2025-12-16 21:08:56,108 - __main__ - INFO - Starting server on 0.0.0.0:8000
+INFO:     Started server process [153135]
+INFO:     Waiting for application startup.
+2025-12-16 21:08:56,118 - app - INFO - 🚀 Voice Pipeline Microservice starting up...
+2025-12-16 21:08:56,118 - app - INFO - Environment: development
+2025-12-16 21:08:56,118 - app - INFO - NGROK URL: 098f871ae7a5.ngrok-free.app
+2025-12-16 21:08:56,118 - app - INFO - ✅ Voice Pipeline Microservice ready!
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2025-12-16 21:09:26,941 - agent_creation - INFO - Starting call - session_id: 86585969-96a7-4401-9168-b68a7682d136, tenant_id: 486, at 2025-12-16 13:09:26
+2025-12-16 21:09:26,942 - agent_creation - INFO - ngrok_url: 098f871ae7a5.ngrok-free.app
+INFO:     54.90.47.83:0 - "POST /api/v1/agent/call/86585969-96a7-4401-9168-b68a7682d136/486 HTTP/1.1" 200 OK
+2025-12-16 21:09:27,020 - agent_creation - INFO - 🔐 SEMAPHORE_WAIT: 0.02ms | Active: 0/100 | task_id: 125142330649920, tenant: 486
+INFO:     ('54.210.249.189', 0) - "WebSocket /api/v1/agent/call-chat/86585969-96a7-4401-9168-b68a7682d136/486" [accepted]
+2025-12-16 21:09:27,020 - agent_creation - INFO - 🤝 WS_ACCEPT: 0.12ms | task: 125142330649920
+INFO:     connection open
+2025-12-16 21:09:27,049 - agent_creation - INFO - 📥 WS_DATA_RECV: 29.03ms | call: CA094daeb46d4ee25cb91e05595b86894e
+2025-12-16 21:09:27,049 - call_session_management - INFO - 📞 Call CA094daeb46d4ee25cb91e05595b86894e registered - task: 125142330649920
+2025-12-16 21:09:27,049 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📝 CALL_REGISTER: 0.05ms (task:125142330649920)
+2025-12-16 21:09:27,049 - agent_creation - INFO - 🚀 Starting call - tenant: 486, session: 86585969-96a7-4401-9168-b68a7682d136, timeout: 30min, task: 125142330649920
+2025-12-16 21:09:27,049 - pipecat_service_simple - INFO - 🚀 Starting simplified voice bot - call_id: CA094daeb46d4ee25cb91e05595b86894e, session: 86585969-96a7-4401-9168-b68a7682d136, task: 125142330649920
+2025-12-16 21:09:27.065 | DEBUG    | pipecat.audio.vad.silero:__init__:147 - Loading Silero VAD model...
+2025-12-16 21:09:27.107 | DEBUG    | pipecat.audio.vad.silero:__init__:169 - Loaded Silero VAD
+2025-12-16 21:09:27,107 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🎤 VAD_INIT: 42.18ms (task:125142330649920)
+2025-12-16 21:09:27,107 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📦 SERIALIZER_INIT: 0.03ms (task:125142330649920)
+/root/voice-pipeline-microservice/pipecat_service_simple.py:153: DeprecationWarning: `NoisereduceFilter` is deprecated. Use other real-time audio filters like `KrispFilter` or `AICFilter`.
+  noise_filter = NoisereduceFilter()
+2025-12-16 21:09:27,107 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🔇 NOISE_FILTER_INIT: 0.05ms (task:125142330649920)
+2025-12-16 21:09:27,107 - pipecat_service_simple - INFO - 🔇 Noise reduction filter enabled for call CA094daeb46d4ee25cb91e05595b86894e
+2025-12-16 21:09:27,107 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🔌 TRANSPORT_INIT: 0.17ms (task:125142330649920)
+2025-12-16 21:09:27,107 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🌐 AIOHTTP_SESSION: 0.07ms (task:125142330649920)
+2025-12-16 21:09:27,107 - pipecat_service_simple - INFO - 🔒 Created isolated aiohttp session for call CA094daeb46d4ee25cb91e05595b86894e, task: 125142330649920
+2025-12-16 21:09:27,133 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🗣️ STT_SERVICE: 25.65ms (task:125142330649920)
+2025-12-16 21:09:27,133 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🔊 TTS_SERVICE: 0.14ms (task:125142330649920)
+2025-12-16 21:09:27,149 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_CLIENT: 15.55ms (task:125142330649920)
+2025-12-16 21:09:27,149 - llm_handler_simple - INFO - 🔒 SimpleLLMHandler initialized - call_id: CA094daeb46d4ee25cb91e05595b86894e, task: 125142330649920
+2025-12-16 21:09:27,149 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 👤 HANDLER_INIT: 0.09ms (task:125142330649920)
+2025-12-16 21:09:27,149 - pipecat_service_simple - INFO - 🔒 Created isolated LLM handler for call CA094daeb46d4ee25cb91e05595b86894e, task: 125142330649920
+2025-12-16 21:09:27.149 | DEBUG    | pipecat.processors.frame_processor:link:528 - Linking Pipeline#0::Source -> FastAPIWebsocketInputTransport#0
+2025-12-16 21:09:27.149 | DEBUG    | pipecat.processors.frame_processor:link:528 - Linking FastAPIWebsocketInputTransport#0 -> GroqSTTService#0
+2025-12-16 21:09:27.149 | DEBUG    | pipecat.processors.frame_processor:link:528 - Linking GroqSTTService#0 -> SimpleLLMHandler#0
+2025-12-16 21:09:27.149 | DEBUG    | pipecat.processors.frame_processor:link:528 - Linking SimpleLLMHandler#0 -> ElevenLabsTTSService#0
+2025-12-16 21:09:27.149 | DEBUG    | pipecat.processors.frame_processor:link:528 - Linking ElevenLabsTTSService#0 -> FastAPIWebsocketOutputTransport#0
+2025-12-16 21:09:27.149 | DEBUG    | pipecat.processors.frame_processor:link:528 - Linking FastAPIWebsocketOutputTransport#0 -> Pipeline#0::Sink
+2025-12-16 21:09:27,149 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] ⚙️ PIPELINE_CREATE: 0.39ms (task:125142330649920)
+2025-12-16 21:09:27.150 | DEBUG    | pipecat.processors.frame_processor:link:528 - Linking PipelineTask#0::Source -> Pipeline#0
+2025-12-16 21:09:27.150 | DEBUG    | pipecat.processors.frame_processor:link:528 - Linking Pipeline#0 -> PipelineTask#0::Sink
+2025-12-16 21:09:27,150 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📋 TASK_CREATE: 0.20ms (task:125142330649920)
+2025-12-16 21:09:27,150 - pipecat_service_simple - INFO - ✅ Bot pipeline ready - call_id: CA094daeb46d4ee25cb91e05595b86894e
+2025-12-16 21:09:27,150 - asyncio - ERROR - Unclosed client session
+client_session: <aiohttp.client.ClientSession object at 0x71d0f7eff830>
+2025-12-16 21:09:27,150 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🚀 PIPELINE_INIT: 100.76ms (task:125142330649920)
+2025-12-16 21:09:27.150 | DEBUG    | pipecat.pipeline.runner:run:71 - Runner PipelineRunner#0 started running PipelineTask#0
+2025-12-16 21:09:27.150 | DEBUG    | pipecat.pipeline.task:_wait_for_pipeline_start:602 - PipelineTask#0: Starting. Waiting for StartFrame#0 to reach the end of the pipeline...
+2025-12-16 21:09:27.150 | DEBUG    | pipecat.audio.vad.vad_analyzer:set_params:156 - Setting VAD params to: confidence=0.7 start_secs=0.2 stop_secs=0.3 min_volume=0.6
+2025-12-16 21:09:27,151 - pipecat_service_simple - INFO - ✅ Client connected - call_id: CA094daeb46d4ee25cb91e05595b86894e
+2025-12-16 21:09:27.151 | DEBUG    | pipecat.services.elevenlabs.tts:_connect_websocket:505 - Connecting to ElevenLabs
+2025-12-16 21:09:27.214 | DEBUG    | pipecat.pipeline.task:_wait_for_pipeline_start:605 - PipelineTask#0: StartFrame#0 reached the end of the pipeline, pipeline is now ready.
+2025-12-16 21:09:27.224 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [Hello, You can ask me anything.]
+2025-12-16 21:09:27.225 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 31
+2025-12-16 21:09:27.225 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0003745555877685547
+2025-12-16 21:09:27.472 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.24779510498046875
+2025-12-16 21:09:27.474 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:09:29.344 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:09:30.473 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:09:30.988 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:09:30.988 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#0
+2025-12-16 21:09:30,989 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:09:30.990 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:09:31.728 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:09:31,829 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:09:31,997 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:09:31.999 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 0.2708461284637451
+2025-12-16 21:09:31.999 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 0.27099132537841797
+2025-12-16 21:09:31.999 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [Hello, what is your name?]
+2025-12-16 21:09:32,000 - llm_handler_simple - INFO - ⚡ Transcription arrived after user stopped - processing immediately
+2025-12-16 21:09:32,000 - llm_handler_simple - INFO - 💬 User (task 125142330649920): Hello, what is your name?
+2025-12-16 21:09:32,093 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2025-12-16 21:09:32,099 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_FIRST_CHUNK: 99.41ms (task:125142330649920)
+2025-12-16 21:09:32,217 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📊 LLM_STREAMING: 117.09ms (40 chunks) (task:125142330649920)
+2025-12-16 21:09:32,217 - llm_handler_simple - INFO - 🤖 Assistant (task 125142330649920): I don't have a personal name, but you can call me "Assistant" if you like. I'm here to help with any...
+2025-12-16 21:09:32.217 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [I don't have a personal name, but you can call me "Assistant" if you like.]
+2025-12-16 21:09:32.217 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 74
+2025-12-16 21:09:32.217 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00035381317138671875
+2025-12-16 21:09:32.218 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ I'm here to help with any questions or tasks you have.]
+2025-12-16 21:09:32.218 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 55
+2025-12-16 21:09:32.218 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001671314239501953
+2025-12-16 21:09:32.572 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.3552405834197998
+2025-12-16 21:09:32.574 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:09:39.885 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:09:39.990 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:09:39.990 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#1
+2025-12-16 21:09:39,990 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:09:41.509 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:09:41,510 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:09:41,733 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:09:41.734 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 0.22507667541503906
+2025-12-16 21:09:41.735 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 0.2257680892944336
+2025-12-16 21:09:41.735 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [Okay, can I call you mine?]
+2025-12-16 21:09:41,736 - llm_handler_simple - INFO - ⚡ Transcription arrived after user stopped - processing immediately
+2025-12-16 21:09:41,737 - llm_handler_simple - INFO - 💬 User (task 125142330649920): Okay, can I call you mine?
+2025-12-16 21:09:41,868 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2025-12-16 21:09:41,875 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_FIRST_CHUNK: 133.95ms (task:125142330649920)
+2025-12-16 21:09:42,009 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📊 LLM_STREAMING: 134.36ms (45 chunks) (task:125142330649920)
+2025-12-16 21:09:42,009 - llm_handler_simple - INFO - 🤖 Assistant (task 125142330649920): That's cute. You can call me "Mine" if it makes you happy. I'm still the same helpful AI, just with ...
+2025-12-16 21:09:42.010 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [That's cute.]
+2025-12-16 21:09:42.010 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 12
+2025-12-16 21:09:42.010 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0003063678741455078
+2025-12-16 21:09:42.010 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ You can call me "Mine" if it makes you happy.]
+2025-12-16 21:09:42.010 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 46
+2025-12-16 21:09:42.010 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00014519691467285156
+2025-12-16 21:09:42.010 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ I'm still the same helpful AI, just with a new nickname from you.]
+2025-12-16 21:09:42.010 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 66
+2025-12-16 21:09:42.011 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00014972686767578125
+2025-12-16 21:09:42.162 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.15218901634216309
+2025-12-16 21:09:42.162 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:09:49.274 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:09:49.916 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:09:49.916 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#2
+2025-12-16 21:09:49,916 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:09:52.930 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:09:52,931 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:09:53,339 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:09:53.340 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 0.40996789932250977
+2025-12-16 21:09:53.340 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 0.4104321002960205
+2025-12-16 21:09:53.341 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [Okay, what are the nicknames would you prefer? A parts of mine?]
+2025-12-16 21:09:53,341 - llm_handler_simple - INFO - ⚡ Transcription arrived after user stopped - processing immediately
+2025-12-16 21:09:53,341 - llm_handler_simple - INFO - 💬 User (task 125142330649920): Okay, what are the nicknames would you prefer? A parts of mine?
+2025-12-16 21:09:53,395 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2025-12-16 21:09:53,417 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_FIRST_CHUNK: 75.76ms (task:125142330649920)
+2025-12-16 21:09:53,692 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📊 LLM_STREAMING: 274.84ms (67 chunks) (task:125142330649920)
+2025-12-16 21:09:53,692 - llm_handler_simple - INFO - 🤖 Assistant (task 125142330649920): That's a creative idea. If I had to choose some nickname options, I'd say "Min" (short for Mine), "M...
+2025-12-16 21:09:53.693 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [That's a creative idea.]
+2025-12-16 21:09:53.693 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 23
+2025-12-16 21:09:53.693 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00030541419982910156
+2025-12-16 21:09:53.693 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ If I had to choose some nickname options, I'd say "Min" (short for Mine), "MyAi", or simply "Assistant" is fine too.]
+2025-12-16 21:09:53.693 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 117
+2025-12-16 21:09:53.693 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00018024444580078125
+2025-12-16 21:09:53.693 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ You can also call me "Helper" if you like.]
+2025-12-16 21:09:53.693 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 43
+2025-12-16 21:09:53.693 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001418590545654297
+2025-12-16 21:09:53.886 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.19297432899475098
+2025-12-16 21:09:53.886 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:10:03.510 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:10:03.510 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#3
+2025-12-16 21:10:03,510 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:10:03.511 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:10:04.090 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:10:04,092 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:10:04,329 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:10:04.329 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 0.23880863189697266
+2025-12-16 21:10:04.330 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 0.23894953727722168
+2025-12-16 21:10:04.330 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [I'll bet.]
+2025-12-16 21:10:04,330 - llm_handler_simple - INFO - ⚡ Transcription arrived after user stopped - processing immediately
+2025-12-16 21:10:04,330 - llm_handler_simple - INFO - 💬 User (task 125142330649920): I'll bet.
+2025-12-16 21:10:04,385 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2025-12-16 21:10:04,399 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_FIRST_CHUNK: 69.27ms (task:125142330649920)
+2025-12-16 21:10:04,538 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📊 LLM_STREAMING: 138.11ms (42 chunks) (task:125142330649920)
+2025-12-16 21:10:04,538 - llm_handler_simple - INFO - 🤖 Assistant (task 125142330649920): You can bet on that. I'm all about making our conversation easy and helpful for you. So, what's on y...
+2025-12-16 21:10:04.538 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [You can bet on that.]
+2025-12-16 21:10:04.538 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 20
+2025-12-16 21:10:04.538 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0002987384796142578
+2025-12-16 21:10:04.538 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ I'm all about making our conversation easy and helpful for you.]
+2025-12-16 21:10:04.539 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 64
+2025-12-16 21:10:04.539 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00018358230590820312
+2025-12-16 21:10:04.539 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ So, what's on your mind?]
+2025-12-16 21:10:04.539 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 25
+2025-12-16 21:10:04.539 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001392364501953125
+2025-12-16 21:10:04.695 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.1566004753112793
+2025-12-16 21:10:04.695 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:10:04.930 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:10:04.930 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#4
+2025-12-16 21:10:04,930 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:10:04.931 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:10:04.967 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 63bb30a6-5412-40a5-88ce-24906badc142
+2025-12-16 21:10:05.170 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 63bb30a6-5412-40a5-88ce-24906badc142
+2025-12-16 21:10:07.110 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:10:07,111 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:10:07,289 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:10:07.290 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 0.17953062057495117
+2025-12-16 21:10:07.290 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 0.17980480194091797
+2025-12-16 21:10:07.290 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [Okay, what is machine learning?]
+2025-12-16 21:10:07,291 - llm_handler_simple - INFO - ⚡ Transcription arrived after user stopped - processing immediately
+2025-12-16 21:10:07,291 - llm_handler_simple - INFO - 💬 User (task 125142330649920): Okay, what is machine learning?
+2025-12-16 21:10:07,339 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2025-12-16 21:10:07,363 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_FIRST_CHUNK: 71.66ms (task:125142330649920)
+2025-12-16 21:10:07,596 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📊 LLM_STREAMING: 233.40ms (87 chunks) (task:125142330649920)
+2025-12-16 21:10:07,596 - llm_handler_simple - INFO - 🤖 Assistant (task 125142330649920): Machine learning is a type of artificial intelligence that allows computers to learn from data and i...
+2025-12-16 21:10:07.597 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [Machine learning is a type of artificial intelligence that allows computers to learn from data and improve their performance on a task without being explicitly programmed.]
+2025-12-16 21:10:07.597 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 171
+2025-12-16 21:10:07.597 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00031495094299316406
+2025-12-16 21:10:07.597 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ It's like teaching a computer to recognize patterns, make predictions, or take actions based on experience.]
+2025-12-16 21:10:07.597 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 108
+2025-12-16 21:10:07.598 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001761913299560547
+2025-12-16 21:10:07.598 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ Think of it like this: you show a child many pictures of cats and dogs, and they learn to tell them apart.]
+2025-12-16 21:10:07.598 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 107
+2025-12-16 21:10:07.598 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00015544891357421875
+2025-12-16 21:10:07.893 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.2960672378540039
+2025-12-16 21:10:07.896 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:10:11.770 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:10:11.770 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#5
+2025-12-16 21:10:11,771 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:10:11.772 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:10:13.190 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:10:13,191 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:10:13,448 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:10:13.449 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 0.25860071182250977
+2025-12-16 21:10:13.449 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 0.25873255729675293
+2025-12-16 21:10:13.449 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [What is artificial intelligence?]
+2025-12-16 21:10:13,449 - llm_handler_simple - INFO - ⚡ Transcription arrived after user stopped - processing immediately
+2025-12-16 21:10:13,450 - llm_handler_simple - INFO - 💬 User (task 125142330649920): What is artificial intelligence?
+2025-12-16 21:10:13,510 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2025-12-16 21:10:13,546 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_FIRST_CHUNK: 96.04ms (task:125142330649920)
+2025-12-16 21:10:13,783 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📊 LLM_STREAMING: 237.78ms (96 chunks) (task:125142330649920)
+2025-12-16 21:10:13,784 - llm_handler_simple - INFO - 🤖 Assistant (task 125142330649920): Artificial intelligence (AI) refers to computer systems that can perform tasks that typically requir...
+2025-12-16 21:10:13.784 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [Artificial intelligence (AI) refers to computer systems that can perform tasks that typically require human intelligence, such as learning, problem-solving, decision-making, and understanding language.]
+2025-12-16 21:10:13.784 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 201
+2025-12-16 21:10:13.784 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00031256675720214844
+2025-12-16 21:10:13.784 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ AI systems can think, learn, and act like humans, but they're created by machines.]
+2025-12-16 21:10:13.785 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 83
+2025-12-16 21:10:13.785 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00018024444580078125
+2025-12-16 21:10:13.785 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ Think of AI as a way to make machines smarter and more helpful, like a virtual assistant or a self-driving car.]
+2025-12-16 21:10:13.785 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 112
+2025-12-16 21:10:13.785 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00013518333435058594
+2025-12-16 21:10:14.169 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.3852405548095703
+2025-12-16 21:10:14.174 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:10:20.969 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:10:20.970 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#6
+2025-12-16 21:10:20,970 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:10:20.971 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:10:21.529 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:10:21,531 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:10:21,709 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:10:21.710 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 0.18004822731018066
+2025-12-16 21:10:21.710 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 0.1803126335144043
+2025-12-16 21:10:21.710 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [Explain me]
+2025-12-16 21:10:21,711 - llm_handler_simple - INFO - ⚡ Transcription arrived after user stopped - processing immediately
+2025-12-16 21:10:21,711 - llm_handler_simple - INFO - 💬 User (task 125142330649920): Explain me
+2025-12-16 21:10:21,775 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2025-12-16 21:10:21,803 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_FIRST_CHUNK: 92.03ms (task:125142330649920)
+2025-12-16 21:10:22,432 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📊 LLM_STREAMING: 628.27ms (249 chunks) (task:125142330649920)
+2025-12-16 21:10:22,432 - llm_handler_simple - INFO - 🤖 Assistant (task 125142330649920): You want me to explain myself. I'm a computer program designed to simulate conversation, answer ques...
+2025-12-16 21:10:22.432 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [You want me to explain myself.]
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 30
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0003829002380371094
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ I'm a computer program designed to simulate conversation, answer questions, and provide information on a wide range of topics.]
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 127
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00015616416931152344
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ I'm a type of artificial intelligence (AI) called a language model.]
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 68
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00013709068298339844
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ Here's how I work: 1.]
+2025-12-16 21:10:22.433 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 22
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00014281272888183594
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Training**: I was trained on a massive dataset of text from the internet, books, and other sources.]
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 102
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011968612670898438
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ This training allows me to learn patterns, relationships, and context.]
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 71
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001251697540283203
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 2.]
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001308917999267578
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Understanding**: When you ask me a question or provide input, I use natural language processing (NLP) to understand the meaning and context of your words.]
+2025-12-16 21:10:22.434 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 157
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00013947486877441406
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 3.]
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001227855682373047
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Response**: I generate a response based on my training data and the context of our conversation.]
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 99
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00014162063598632812
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ I try to provide accurate, helpful, and engaging answers.]
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 58
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011706352233886719
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 4.]
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:22.435 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001347064971923828
+2025-12-16 21:10:22.436 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Learning**: I learn from our conversation and use that information to improve my responses over time.]
+2025-12-16 21:10:22.436 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 104
+2025-12-16 21:10:22.436 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011754035949707031
+2025-12-16 21:10:22.436 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ I'm designed to be: * **Helpful**: Provide accurate and useful information * **Friendly**: Engage in conversation and be approachable * **Informative**: Share knowledge and insights on a wide range of topics I'm not perfect, and I can make mistakes.]
+2025-12-16 21:10:22.436 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 250
+2025-12-16 21:10:22.436 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011444091796875
+2025-12-16 21:10:22.587 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.15477967262268066
+2025-12-16 21:10:22.590 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:10:22.616 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:10:22.616 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#7
+2025-12-16 21:10:22,629 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:10:22.630 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:10:22.827 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:23.038 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:23.198 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:23.426 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:23.643 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:23.786 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:24.230 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:24.718 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:24.963 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:25.158 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:25.290 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:25.548 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:26.122 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 4f3a02f5-62ea-45a4-93ff-f7e4fae03ba5
+2025-12-16 21:10:29.409 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:10:29,411 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:10:29.790 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:10:29.790 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#8
+2025-12-16 21:10:29,818 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:10:29.819 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 0.40894603729248047
+2025-12-16 21:10:29.819 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 0.4090855121612549
+2025-12-16 21:10:29.819 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [explain me 25% of the core functionalities that I would have to know about to understand the remaining 75%.]
+2025-12-16 21:10:29,819 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:10:31.109 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:10:31,111 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:10:31,111 - llm_handler_simple - INFO - 💬 User (task 125142330649920): explain me 25% of the core functionalities that I would have to know about to understand the remaining 75%.
+2025-12-16 21:10:31,169 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2025-12-16 21:10:31,217 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_FIRST_CHUNK: 106.52ms (task:125142330649920)
+2025-12-16 21:10:31,922 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📊 LLM_STREAMING: 704.22ms (260 chunks) (task:125142330649920)
+2025-12-16 21:10:31,922 - llm_handler_simple - INFO - 🤖 Assistant (task 125142330649920): To understand 25% of my core functionalities, let's focus on the following key aspects:
+
+1. **Natura...
+2025-12-16 21:10:31.923 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [To understand 25% of my core functionalities, let's focus on the following key aspects: 1.]
+2025-12-16 21:10:31.923 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 90
+2025-12-16 21:10:31.923 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0003113746643066406
+2025-12-16 21:10:31.923 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Natural Language Processing (NLP)**: I use NLP to understand the meaning and context of your input.]
+2025-12-16 21:10:31.923 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 102
+2025-12-16 21:10:31.923 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00015473365783691406
+2025-12-16 21:10:31.923 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ This allows me to identify keywords, phrases, and intent behind your questions or statements.]
+2025-12-16 21:10:31.923 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 94
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00014543533325195312
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 2.]
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001347064971923828
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Knowledge Retrieval**: I have been trained on a massive dataset of text from various sources, including books, articles, and websites.]
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 137
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00013685226440429688
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ This training data enables me to retrieve relevant information and provide answers to your questions.]
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 102
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011801719665527344
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 3.]
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:31.924 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011873245239257812
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Contextual Understanding**: I can maintain context throughout our conversation, allowing me to understand relationships between different pieces of information and provide more accurate responses.]
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 199
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00012230873107910156
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 4.]
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00012254714965820312
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Response Generation**: I use a combination of machine learning algorithms and linguistic rules to generate human-like responses to your input.]
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 145
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011682510375976562
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ This includes selecting relevant information, structuring sentences, and using proper grammar and syntax.]
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 106
+2025-12-16 21:10:31.925 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00015091896057128906
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 5.]
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001163482666015625
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Learning and Improvement**: I can learn from our conversation and adapt to your preferences, language, and tone.]
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 115
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011229515075683594
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ This helps me improve my responses over time and provide more accurate and helpful information.]
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 96
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011467933654785156
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ These 5 aspects form the foundation of my core functionalities.]
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 64
+2025-12-16 21:10:31.926 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011229515075683594
+2025-12-16 21:10:32.036 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:335 - User started speaking
+2025-12-16 21:10:32.036 | DEBUG    | pipecat.pipeline.task:_source_push_frame:747 - PipelineTask#0: received interruption task frame InterruptionTaskFrame#9
+2025-12-16 21:10:32,117 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:10:32.117 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 1.0077159404754639
+2025-12-16 21:10:32.118 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 1.0078303813934326
+2025-12-16 21:10:32.118 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [when it comes to machine learning.]
+2025-12-16 21:10:32,118 - llm_handler_simple - INFO - 🎤 User started speaking
+2025-12-16 21:10:32.119 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.19615507125854492
+2025-12-16 21:10:32.187 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:32.594 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:32.960 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:33.129 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:33.464 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:33.731 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:33.790 | DEBUG    | pipecat.transports.base_input:_handle_user_interruption:356 - User stopped speaking
+2025-12-16 21:10:33,791 - llm_handler_simple - INFO - 🎤 User stopped
+2025-12-16 21:10:33,791 - llm_handler_simple - INFO - 💬 User (task 125142330649920): when it comes to machine learning.
+2025-12-16 21:10:33,882 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2025-12-16 21:10:33,965 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🧠 LLM_FIRST_CHUNK: 173.28ms (task:125142330649920)
+2025-12-16 21:10:34,757 - llm_handler_simple - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 📊 LLM_STREAMING: 791.69ms (326 chunks) (task:125142330649920)
+2025-12-16 21:10:34,757 - llm_handler_simple - INFO - 🤖 Assistant (task 125142330649920): When it comes to machine learning, to understand 25% of the core concepts that would help you grasp ...
+2025-12-16 21:10:34.758 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:34.759 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:34.759 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:34.760 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:34.760 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [When it comes to machine learning, to understand 25% of the core concepts that would help you grasp the remaining 75%, let's focus on the following key aspects: 1.]
+2025-12-16 21:10:34.760 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 163
+2025-12-16 21:10:34.760 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00027823448181152344
+2025-12-16 21:10:34.760 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Supervised Learning**: This is a type of machine learning where the model is trained on labeled data, meaning the data is already tagged with the correct output.]
+2025-12-16 21:10:34.760 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 164
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00017309188842773438
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ The goal is to learn a mapping between input data and the corresponding output labels.]
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 87
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001304149627685547
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 2.]
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001266002655029297
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Neural Networks**: These are a fundamental component of many machine learning models, inspired by the structure and function of the human brain.]
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 147
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011658668518066406
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ Neural networks consist of layers of interconnected nodes (neurons) that process and transmit information.]
+2025-12-16 21:10:34.761 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 107
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001304149627685547
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 3.]
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00013208389282226562
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Gradient Descent**: This is an optimization algorithm used to minimize the loss function in machine learning models.]
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 119
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00012564659118652344
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ Gradient descent helps the model learn by adjusting the parameters to reduce the difference between predicted and actual outputs.]
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 130
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011229515075683594
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 4.]
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:34.762 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011205673217773438
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Overfitting and Underfitting**: These are two common problems in machine learning.]
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 85
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00013208389282226562
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ Overfitting occurs when a model is too complex and learns the noise in the training data, while underfitting happens when a model is too simple and fails to capture the underlying patterns.]
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 190
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.0001347064971923828
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ 5.]
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 3
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011134147644042969
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ **Training and Testing Data**: Machine learning models are typically trained on a subset of the available data (training set) and evaluated on a separate subset (testing set).]
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 176
+2025-12-16 21:10:34.763 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011706352233886719
+2025-12-16 21:10:34.764 | DEBUG    | pipecat.services.elevenlabs.tts:run_tts:697 - ElevenLabsTTSService#0: Generating TTS [ This helps ensure that the model generalizes well to unseen data and avoids overfitting.]
+2025-12-16 21:10:34.764 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:start_tts_usage_metrics:191 - ElevenLabsTTSService#0 usage characters: 89
+2025-12-16 21:10:34.764 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - ElevenLabsTTSService#0 processing time: 0.00011730194091796875
+2025-12-16 21:10:34.960 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:35,019 - httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/audio/transcriptions "HTTP/1.1 200 OK"
+2025-12-16 21:10:35.020 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - GroqSTTService#0 TTFB: 1.229323387145996
+2025-12-16 21:10:35.020 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_processing_metrics:152 - GroqSTTService#0 processing time: 1.229560375213623
+2025-12-16 21:10:35.020 | DEBUG    | pipecat.services.whisper.base_stt:run_stt:218 - Transcription: [Give me the core terminologies words.]
+2025-12-16 21:10:35.071 | DEBUG    | pipecat.processors.metrics.frame_processor_metrics:stop_ttfb_metrics:131 - ElevenLabsTTSService#0 TTFB: 0.31108975410461426
+2025-12-16 21:10:35.075 | DEBUG    | pipecat.transports.base_output:_bot_started_speaking:599 - Bot started speaking
+2025-12-16 21:10:35.124 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:35.408 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:35.732 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:10:35.997 | DEBUG    | pipecat.services.elevenlabs.tts:_receive_messages:615 - Ignoring message from unavailable context: 9cdad85c-bc25-409e-9592-d8de94f28f01
+2025-12-16 21:11:01,389 - pipecat_service_simple - INFO - 👋 Client disconnected - call_id: CA094daeb46d4ee25cb91e05595b86894e
+2025-12-16 21:11:01.389 | DEBUG    | pipecat.pipeline.task:_cancel:530 - Cancelling pipeline task PipelineTask#0
+2025-12-16 21:11:01.389 | DEBUG    | pipecat.pipeline.task:_wait_for_pipeline_end:624 - PipelineTask#0: Closing. Waiting for CancelFrame#0(reason: None) to reach the end of the pipeline...
+INFO:     connection closed
+2025-12-16 21:11:01.390 | DEBUG    | pipecat.services.elevenlabs.tts:_disconnect_websocket:547 - Disconnecting from ElevenLabs
+2025-12-16 21:11:01.751 | DEBUG    | pipecat.transports.base_output:_bot_stopped_speaking:617 - Bot stopped speaking
+2025-12-16 21:11:02.416 | DEBUG    | pipecat.services.elevenlabs.tts:_disconnect_websocket:552 - Disconnected from ElevenLabs
+2025-12-16 21:11:02.417 | DEBUG    | pipecat.pipeline.task:wait_for_cancel:615 - PipelineTask#0: CancelFrame#0(reason: None) reached the end of the pipeline.
+2025-12-16 21:11:02.417 | DEBUG    | pipecat.pipeline.task:run:495 - Pipeline task PipelineTask#0 is finishing...
+2025-12-16 21:11:02.417 | DEBUG    | pipecat.pipeline.task:run:500 - Pipeline task PipelineTask#0 has finished
+2025-12-16 21:11:02.418 | DEBUG    | pipecat.pipeline.runner:run:95 - Runner PipelineRunner#0 finished running PipelineTask#0
+2025-12-16 21:11:02,418 - latency_tracker - WARNING - [CALL:CA094daeb46d4ee25cb91e05595b86894e] ⏱️ PIPELINE_RUN: 95267.86ms ⚠️ HIGH (task:125142330649920)
+2025-12-16 21:11:02,918 - call_session_management - INFO - 📞 Call CA094daeb46d4ee25cb91e05595b86894e unregistered - task: 125142330649920
+2025-12-16 21:11:02,918 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] 🗑️ CALL_UNREGISTER: 0.09ms (task:125142330649920)
+2025-12-16 21:11:02,918 - agent_creation - INFO - ✅ CALL_COMPLETE: 95.90s | Remaining active: 0 | task_id: 125142330649920, tenant: 486
+2025-12-16 21:11:02,918 - latency_tracker - INFO - [CALL:CA094daeb46d4ee25cb91e05595b86894e] ✅ TOTAL_DURATION: 95868.91ms (95.87s) (task:125142330649920)
+2025-12-16 21:15:30.377 | WARNING  | pipecat.pipeline.runner:_sig_cancel:136 - Interruption detected. Cancelling runner PipelineRunner#0
+2025-12-16 21:15:30.377 | DEBUG    | pipecat.pipeline.runner:cancel:104 - Cancelling runner PipelineRunner#0

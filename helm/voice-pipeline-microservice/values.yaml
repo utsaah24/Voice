@@ -1,0 +1,142 @@
+replicaCount: 3  # Keep pods pre-warmed for instant traffic handling
+
+image:
+  repository: "voiceracxai/voice-pipeline-microservice"  
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: docker-hub-secret
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+  annotations: 
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8000"
+    prometheus.io/path: "/metrics"
+    # service.beta.kubernetes.io/alibaba-cloud-loadbalancer-spec: "slb.s1.small"
+    # service.beta.kubernetes.io/alibaba-cloud-loadbalancer-charge-type: "paybytraffic"
+    # service.beta.kubernetes.io/alibaba-cloud-loadbalancer-id: "lb-gs55dpi1anau9pszgphsh" 
+    # service.beta.kubernetes.io/alibaba-cloud-loadbalancer-force-override-listeners: "true"  
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
+    nginx.ingress.kubernetes.io/x-forwarded-prefix: "true"
+  host: "voice-pipeline-microservice.voiceracx.ai"  
+  path: /
+  pathType: Prefix
+  tls: true 
+  tlsSecret: voice-pipeline-microservice-tls
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 3Gi
+    ephemeral-storage: "3Gi"
+  requests:
+    cpu: 100m  # More realistic CPU request
+    memory: 1Gi  # More realistic memory request (prevents node pressure)
+    ephemeral-storage: "1.4Gi"
+
+# affinity: {}
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: node-role
+          operator: In
+          values:
+          - dev-staging
+
+
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: "kubernetes.io/hostname"
+    whenUnsatisfiable: ScheduleAnyway
+
+
+autoscaling:
+  enabled: true
+  minReplicas: 2  # Keep 3 pods always warmed up for instant traffic handling
+  maxReplicas: 10  # Realistic cap based on infrastructure capacity
+  targetCPUUtilizationPercentage: 75  # Scale at 65% to have pods ready before peak
+  # ❌ Removed memory-based scaling (dangerous - causes sticky scale-up)
+  # targetMemoryUtilizationPercentage: 75
+  # Moderate scale-up - responsive but not aggressive
+  scaleUpBehavior:
+    stabilizationWindowSeconds: 15  # Small buffer to avoid reacting to spikes
+    policies:
+      - type: Percent
+        value: 100  # Double pod count max (not 200%)
+        periodSeconds: 10  # Every 10 seconds (not 15)
+      - type: Pods
+        value: 3  # Add max 3 pods at a time (not 5)
+        periodSeconds: 30
+    selectPolicy: Max
+  scaleDownBehavior:
+    stabilizationWindowSeconds: 120  # Wait 2 min before scaling down
+    policies:
+      - type: Pods
+        value: 1  # Remove 1 pod at a time
+        periodSeconds: 60
+    selectPolicy: Min  # Conservative scale-down
+
+# Pod warming configuration
+podWarming:
+  enabled: true
+  minReadySeconds: 0  # Don't wait after readiness, start serving immediately
+  progressDeadlineSeconds: 600  # 10 minutes for deployment to complete
+
+# Health probes - stricter to ensure pods are truly warmed (models loaded, caches ready)
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10  # Wait longer to ensure models/caches are loaded
+  periodSeconds: 5  # Check every 5 seconds
+  timeoutSeconds: 2
+  successThreshold: 1
+  failureThreshold: 5  # More failures allowed before marking unready
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 0  # Start immediately
+  periodSeconds: 2  # Check every 2 seconds during startup
+  timeoutSeconds: 2
+  successThreshold: 1
+  failureThreshold: 30  # Allow up to 60 seconds for full startup (models loading, etc.)
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 30  # Wait 30s after container starts
+  periodSeconds: 10  # Check every 10 seconds
+  timeoutSeconds: 3
+  successThreshold: 1
+  failureThreshold: 3
+
+# Pod disruption budget to ensure availability during updates
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2  # Always keep at least 2 pods available (ensures 3 pods stay warmed)
+
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+  podMonitor:
+    enabled: true
