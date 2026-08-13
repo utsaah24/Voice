@@ -217,12 +217,15 @@ class SimpleLLMHandler(FrameProcessor):
                 asyncio.create_task(self._process_transcription())
         
         # User stopped speaking - process transcription
+            # User stopped speaking - process transcription
         elif isinstance(frame, UserStoppedSpeakingFrame):
-            logger.info("🎤 User stopped")
+            logger.info("\ud83c\udfa4 User stopped")
             self.user_stopped = True
             
             if self.current_transcription:
                 asyncio.create_task(self._process_transcription())
+                self._should_stop_streaming = True  # Stop LLM streaming after last TTS
+        
         
         # User started speaking - interrupt if needed and prepare for new input
         elif isinstance(frame, UserStartedSpeakingFrame):

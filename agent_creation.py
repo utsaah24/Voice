@@ -295,6 +295,14 @@ async def websocket_endpoint(
             
             if call_latency_logger:
                 call_latency_logger.log_total()
+        # Log total duration and notify call completion
+        total_duration = time.time() - handler_start
+        active_stats = await call_manager.get_call_stats()
+        remaining_active = active_stats.get("total_calls", 0)
+        logger.info(f"\\u2705 CALL_COMPLETE: {total_duration:.2f}s | Remaining active: {remaining_active} | task_id: {task_id}, tenant: {tenant_id}")
+        if call_latency_logger:
+            call_latency_logger.log_total()
+        await MainAppClient.notify_call_complete(session_id, call_sid, total_duration)
 
 
 

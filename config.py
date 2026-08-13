@@ -42,9 +42,14 @@ class Settings(BaseSettings):
     FLUSH_INTERVAL_SECONDS: int = 30
     
     # Call Settings
-    MAX_CONCURRENT_CALLS: int = 3
-    MAX_CALL_DURATION_MINUTES: int = 30
+    MAX_CONCURRENT_CALLS: int = 5
+    MAX_CALL_DURATION_MINUTES: int = 45
     
+
+    AGENT_SYSTEM_PROMPT: str = "Hello, how can I help you today?"
+    AGENT_WELCOME_MESSAGE: str = "Welcome to our voice service."
+    AGENT_NAME: str = "Voice Service"
+    TTS_VOICE_ID: str = "default"
     class Config:
         env_file = ".env"
         case_sensitive = True
