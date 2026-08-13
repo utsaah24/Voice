@@ -1,13 +1,7 @@
-"""
-Simplified LLM Handler - Pure LLM Response Only
-Minimal code focused solely on LLM streaming responses
+from config import settings
 
-ISOLATION MODEL:
-- Each handler instance is isolated per call
-- Complete isolation of conversation history between calls
-- No shared state across different call instances
-- Async-safe processing with asyncio locks per instance
-"""
+MAX_CONCURRENT_CALLS = settings.MAX_CONCURRENT_CALLS
+MAX_CALL_DURATION_MINUTES = settings.MAX_CALL_DURATION_MINUTES
 
 import asyncio
 import logging

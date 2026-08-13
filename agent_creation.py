@@ -1,13 +1,7 @@
-import asyncio
-import json
-import threading
-import concurrent.futures
-from typing import Union
-from uuid import uuid4
-from datetime import datetime, timezone
-from fastapi import (
-    FastAPI,
-    APIRouter,
+from config import settings
+
+MAX_CONCURRENT_CALLS = settings.MAX_CONCURRENT_CALLS
+MAX_CALL_DURATION_MINUTES = settings.MAX_CALL_DURATION_MINUTES
     HTTPException,
     Depends,
     Header,
@@ -279,6 +273,8 @@ async def websocket_endpoint(
                         call_latency_logger.log("🗑️", "CALL_UNREGISTER", unreg_ms)
                 except Exception as e:
                     logger.error(f"Error unregistering call: {e}")
+finally:
+                    await MainAppClient.notify_call_complete(session_id, call_sid, duration)
             
             # Close websocket if still connected
             if websocket.client_state == WebSocketState.CONNECTED:
