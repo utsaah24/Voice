@@ -33,10 +33,10 @@ load_dotenv()
 # ==================== STATIC CONFIGURATION ====================
 
 STATIC_CONFIG = {
-    "system_prompt": "You are a helpful AI assistant. Be concise and friendly.",
-    "welcome_message": "Hello, You can ask me anything. I am here to help you.",
+    "system_prompt": settings.AGENT_SYSTEM_PROMPT,
+    "welcome_message": settings.AGENT_WELCOME_MESSAGE,
     "language": "english",
-    "agent_name": "AI Assistant",
+    "agent_name": settings.AGENT_NAME,
     "agent_type": "inbound",
     "llm_config": {
         "provider": "groq",
@@ -203,7 +203,7 @@ async def run_bot_call_voice(
         # Each call has its own handler instance with isolated conversation history
         handler_start = time.time()
         llm_handler = SimpleLLMHandler(
-            system_message=STATIC_CONFIG["system_prompt"],
+            system_message=settings.AGENT_SYSTEM_PROMPT,
             language=STATIC_CONFIG["language"],
             initial_message={"role": "assistant", "content": STATIC_CONFIG["welcome_message"]},
             call_id=call_id,

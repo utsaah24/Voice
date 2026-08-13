@@ -64,7 +64,7 @@ async def start_call(request: Request, session_id: str, tenant_id: int):
         logger.info(f"Starting call - session_id: {session_id}, tenant_id: {tenant_id}, at {current_time}")
         
         # Static configuration - no DB calls
-        MAX_CONCURRENT_CALLS = 3
+        MAX_CONCURRENT_CALLS = settings.MAX_CONCURRENT_CALLS
         
         # Check concurrent call limit
         if not await call_manager.can_start_call(tenant_id, MAX_CONCURRENT_CALLS):
@@ -152,7 +152,7 @@ async def websocket_endpoint(
             call_latency_logger = CallLatencyLogger(call_id, task_id)
             
             # Static configuration - no DB calls
-            MAX_CONCURRENT_CALLS = 3000
+            MAX_CONCURRENT_CALLS = settings.MAX_CALL_DURATION_MINUTES00
             MAX_CALL_DURATION_MINUTES = 30  # 30 minutes default
             
             # Check concurrent call limit
@@ -237,6 +237,12 @@ async def websocket_endpoint(
             logger.error(f"Error in websocket for tenant {tenant_id}: {str(e)}")
             
         finally:
+
+            try:
+                duration = time.time() - handler_start
+                await MainAppClient.notify_call_complete(session_id, call_sid, duration)
+            except Exception as notify_err:
+                logger.error(f"notify_call_complete failed: {notify_err}")
             # Set termination flag
             is_terminating = True
             
