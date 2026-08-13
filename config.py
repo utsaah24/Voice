@@ -1,4 +1,7 @@
-"""
+AGENT_SYSTEM_PROMPT = 'Hello'
+AGENT_WELCOME_MESSAGE = 'Welcome to our voice service'
+AGENT_NAME = 'Voice Agent'
+TTS_VOICE_ID = '12345'
 Configuration management for Voice Service
 """
 

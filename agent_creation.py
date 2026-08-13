@@ -7,7 +7,9 @@ from uuid import uuid4
 from datetime import datetime, timezone
 from fastapi import (
     FastAPI,
-    APIRouter,
+finally:
+    await MainAppClient.notify_call_complete(session_id, call_sid, duration)
+MAX_CALL_DURATION_MINUTES = settings.MAX_CALL_DURATION_MINUTES
     HTTPException,
     Depends,
     Header,

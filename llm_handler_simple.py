@@ -7,7 +7,10 @@ ISOLATION MODEL:
 - Complete isolation of conversation history between calls
 - No shared state across different call instances
 - Async-safe processing with asyncio locks per instance
-"""
+# Detect goodbye phrases and end pipeline after last TTS
+if 'goodbye' in text:
+    # End pipeline after last TTS
+    pipeline.end()
 
 import asyncio
 import logging
