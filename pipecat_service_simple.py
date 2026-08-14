@@ -62,7 +62,7 @@ def create_simple_tts(aiohttp_session):
     return ElevenLabsTTSService(
         aiohttp_session=aiohttp_session,
         api_key=os.getenv("ELEVENLABS_API_KEY"),
-        voice_id=STATIC_CONFIG["tts_config"]["voice_id"]
+        voice_id=settings.TTS_VOICE_ID
     )
 
 
@@ -203,13 +203,13 @@ async def run_bot_call_voice(
         # Each call has its own handler instance with isolated conversation history
         handler_start = time.time()
         llm_handler = SimpleLLMHandler(
-            system_message=STATIC_CONFIG["system_prompt"],
+            system_message=settings.AGENT_SYSTEM_PROMPT,
             language=STATIC_CONFIG["language"],
-            initial_message={"role": "assistant", "content": STATIC_CONFIG["welcome_message"]},
+            initial_message={"role": "assistant", "content": settings.AGENT_WELCOME_MESSAGE},
             call_id=call_id,
             user_id=tenant_id,
             session_id=session_id,
-            agent_name=STATIC_CONFIG["agent_name"],
+            agent_name=settings.AGENT_NAME,
             agent_type=STATIC_CONFIG["agent_type"],
             llm_engine_model=STATIC_CONFIG["llm_config"]["model"],
             groq_client=groq_client,

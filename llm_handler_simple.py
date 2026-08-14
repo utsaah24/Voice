@@ -28,6 +28,12 @@ logger = logging.getLogger(__name__)
 
 
 class SimpleLLMHandler(FrameProcessor):
+
+    _HANGUP_PHRASES = ("goodbye", "that's all", "thats all", "hang up", "hangup")
+
+    def _is_hangup_utterance(self, text: str) -> bool:
+        low = (text or "").lower()
+        return any(p in low for p in self._HANGUP_PHRASES)
     """
     Pure LLM Handler - Only handles LLM responses
     - Transcription input
