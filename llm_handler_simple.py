@@ -28,6 +28,12 @@ logger = logging.getLogger(__name__)
 
 
 class SimpleLLMHandler(FrameProcessor):
+
+    _HANGUP_PHRASES = ("goodbye", "that's all", "thats all", "hang up", "hangup")
+
+    def _is_hangup_utterance(self, text: str) -> bool:
+        low = (text or "").lower()
+        return any(p in low for p in self._HANGUP_PHRASES)
     """
     Pure LLM Handler - Only handles LLM responses
     - Transcription input
@@ -209,6 +215,10 @@ class SimpleLLMHandler(FrameProcessor):
             # If bot is speaking, interrupt immediately to prioritize user
             if self.is_speaking:
                 logger.info("⚠️ User interrupted bot - stopping bot speech immediately")
+
+                if self._is_hangup_utterance(user_content):
+                    self.user_stopped = True
+                    await self._handle_interruption()
                 await self._handle_interruption()
             
             # If user has already stopped speaking, process transcription immediately

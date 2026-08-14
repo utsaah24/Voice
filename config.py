@@ -44,6 +44,16 @@ class Settings(BaseSettings):
     # Call Settings
     MAX_CONCURRENT_CALLS: int = 3
     MAX_CALL_DURATION_MINUTES: int = 30
+
+    # Agent persona / voice (override via .env; defaults match STATIC_CONFIG)
+    AGENT_SYSTEM_PROMPT: str = (
+        "You are a helpful AI assistant. Be concise and friendly."
+    )
+    AGENT_WELCOME_MESSAGE: str = (
+        "Hello, You can ask me anything. I am here to help you."
+    )
+    AGENT_NAME: str = "AI Assistant"
+    TTS_VOICE_ID: str = "21m00Tcm4TlvDq8ikWAM"
     
     class Config:
         env_file = ".env"

@@ -32,11 +32,13 @@ load_dotenv()
 
 # ==================== STATIC CONFIGURATION ====================
 
+from config import settings
+
 STATIC_CONFIG = {
-    "system_prompt": "You are a helpful AI assistant. Be concise and friendly.",
-    "welcome_message": "Hello, You can ask me anything. I am here to help you.",
+    "system_prompt": settings.AGENT_SYSTEM_PROMPT,
+    "welcome_message": settings.AGENT_WELCOME_MESSAGE,
     "language": "english",
-    "agent_name": "AI Assistant",
+    "agent_name": settings.AGENT_NAME,
     "agent_type": "inbound",
     "llm_config": {
         "provider": "groq",
@@ -45,7 +47,7 @@ STATIC_CONFIG = {
     },
     "tts_config": {
         "provider": "elevenlabs",
-        "voice_id": "21m00Tcm4TlvDq8ikWAM"  # Rachel voice
+        "voice_id": settings.TTS_VOICE_ID
     },
     "stt_config": {
         "provider": "elevenlabs"
