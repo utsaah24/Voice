@@ -28,6 +28,11 @@ logger = logging.getLogger(__name__)
 
 
 class SimpleLLMHandler(FrameProcessor):
+    _HANGUP_PHRASES = ("goodbye", "that's all", "thats all", "hang up", "hangup")
+
+    def _is_hangup_utterance(self, text: str) -> bool:
+        low = (text or "").lower()
+        return any(p in low for p in self._HANGUP_PHRASES)
     """
     Pure LLM Handler - Only handles LLM responses
     - Transcription input
@@ -103,6 +108,11 @@ class SimpleLLMHandler(FrameProcessor):
             self.conversation_history.append({"role": "user", "content": user_content})
             
             # Build messages - system + history
+            # Query RAG if collection_id is not empty
+            if self.rag_collection_id:
+                rag_response = self.groq_client.query_rag(query=user_content, collection_id=self.rag_collection_id)
+                # Inject RAG context into the conversation history
+                self.conversation_history.append({"role": "assistant", "content": rag_response})
             messages = [
                 {"role": "system", "content": self.system_message}
             ] + self.conversation_history
