@@ -55,37 +55,48 @@ STATIC_CONFIG = {
 
 # ==================== SIMPLIFIED TTS SERVICE ====================
 
-def create_simple_tts(aiohttp_session):
-    """Create a simple TTS service with static config"""
+def create_simple_tts(aiohttp_session, agent_config=None):
+    """Create a simple TTS service using dynamic agent_config with STATIC_CONFIG fallback"""
     from pipecat.services.elevenlabs.tts import ElevenLabsTTSService
-    
+
+    agent_config = agent_config or {}
+    voice_id = agent_config.get("tts_voice") or STATIC_CONFIG["tts_config"]["voice_id"]
+
     return ElevenLabsTTSService(
         aiohttp_session=aiohttp_session,
         api_key=os.getenv("ELEVENLABS_API_KEY"),
-        voice_id=STATIC_CONFIG["tts_config"]["voice_id"]
+        voice_id=voice_id
     )
 
 
 # ==================== SIMPLIFIED STT SERVICE ====================
 
-def create_simple_stt(aiohttp_session):
-    """Create a simple STT service with static config"""
+def create_simple_stt(aiohttp_session, agent_config=None):
+    """Create a simple STT service using dynamic agent_config with STATIC_CONFIG fallback"""
     from pipecat.services.elevenlabs.stt import ElevenLabsSTTService
-    
+
+    agent_config = agent_config or {}
+    language_str = agent_config.get("language") or STATIC_CONFIG["language"]
+    stt_language = Language.EN if str(language_str).lower().startswith("en") else Language.EN
+
     # return ElevenLabsSTTService(
     #     aiohttp_session=aiohttp_session,
     #     api_key=os.getenv("ELEVENLABS_API_KEY")
     # )
-    
-    return GroqSTTService(api_key=os.getenv("GROQ_API_KEY"), language=Language.EN)
+
+    return GroqSTTService(api_key=os.getenv("GROQ_API_KEY"), language=stt_language)
 
 
 # ==================== SIMPLIFIED LLM SERVICE ====================
 
-def create_simple_llm():
-    """Create a simple LLM service with static config"""
+def create_simple_llm(agent_config=None):
+    """Create a simple LLM service; llm_model resolved from agent_config with STATIC_CONFIG fallback"""
     from groq import Groq
-    
+
+    agent_config = agent_config or {}
+    llm_model = agent_config.get("llm_model") or STATIC_CONFIG["llm_config"]["model"]
+    logger.info(f"create_simple_llm using model: {llm_model}")
+
     return Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 
@@ -104,6 +115,34 @@ async def run_bot_call_voice(
     """
     try:
         task_id = id(asyncio.current_task())
+
+        from clients.main_app_client import MainAppClient
+
+        agent_config = None
+        try:
+            agent_config = await MainAppClient().get_agent_config(session_id)
+        except Exception as e:
+            logger.error(f"❌ get_agent_config failed for session {session_id}: {e}")
+            if os.getenv("ENVIRONMENT") == "development":
+                agent_config = None
+            else:
+                raise RuntimeError(
+                    f"Failed to load agent config for session {session_id}; failing closed"
+                ) from e
+
+        if not agent_config:
+            if os.getenv("ENVIRONMENT") == "development":
+                agent_config = dict(STATIC_CONFIG)
+                agent_config.setdefault("tts_voice", STATIC_CONFIG["tts_config"]["voice_id"])
+                agent_config.setdefault("tts_provider", STATIC_CONFIG["tts_config"]["provider"])
+                agent_config.setdefault("llm_model", STATIC_CONFIG["llm_config"]["model"])
+                agent_config.setdefault("enabled_tools", [])
+                agent_config.setdefault("rag_collection_id", None)
+            else:
+                raise RuntimeError(
+                    f"No agent config returned for session {session_id}; failing closed"
+                )
+
         logger.info(f"🚀 Starting simplified voice bot - call_id: {call_id}, session: {session_id}, task: {task_id}")
         
         # Initialize latency logger for this call

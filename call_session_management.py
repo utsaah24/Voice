@@ -75,10 +75,33 @@ class CallManager:
             }
 
 class CallTerminationReason(Enum):
-    TIMEOUT = "timeout"
-    LIMIT_EXCEEDED = "limit_exceeded"
-    CONCURRENT_LIMIT = "concurrent_limit"
-    SUBSCRIPTION_INACTIVE = "subscription_inactive"
+    timeout = "timeout"
+    limit_exceeded = "limit_exceeded"
+    concurrent_limit = "concurrent_limit"
+    subscription_inactive = "subscription_inactive"
+    balance_reached = "balance_reached"
+
+
+_TERMINATION_MESSAGES = {
+    CallTerminationReason.timeout: "This call has reached its maximum duration. Goodbye.",
+    CallTerminationReason.limit_exceeded: "We are experiencing high call volumes right now. Please try again in a little while. Goodbye.",
+    CallTerminationReason.concurrent_limit: "We are experiencing high call volumes right now. Please try again in a little while. Goodbye.",
+    CallTerminationReason.subscription_inactive: "Your subscription is currently inactive. Please contact support to reactivate service. Goodbye.",
+    CallTerminationReason.balance_reached: "Your account balance limit has been reached. Please top up your balance to continue. Goodbye.",
+}
+
+
+def send_termination_message(reason: "CallTerminationReason") -> str:
+    """Return the distinct goodbye phrase for a given call termination reason.
+
+    Used for quota-denied paths (concurrent_limit, subscription_inactive,
+    balance_reached), timeout, and hangup paths so callers hear a message
+    that matches why the call ended.
+    """
+    return _TERMINATION_MESSAGES.get(
+        reason,
+        "We're sorry, we could not continue this call. Goodbye.",
+    )
     BALANCE_REACHED="balance_reached"
 
 logger = logging.getLogger(__name__)

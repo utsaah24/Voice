@@ -21,6 +21,7 @@ from pipecat.frames.frames import (
     TTSSpeakFrame,
     TTSStoppedFrame,
     BotStoppedSpeakingFrame,
+    EndFrame,
 )
 from pipecat.processors.frame_processor import FrameProcessor, FrameDirection
 
@@ -48,7 +49,8 @@ class SimpleLLMHandler(FrameProcessor):
         llm_engine_model,
         groq_client,
         is_ui_mode=False,
-        task_id=None
+        task_id=None,
+        agent_config=None,
     ):
         super().__init__()
         
@@ -59,8 +61,19 @@ class SimpleLLMHandler(FrameProcessor):
         self.system_message = system_message
         self.language = language
         self.call_id = call_id
+        self.session_id = session_id
         self.llm_engine_model = llm_engine_model
         self.groq_client = groq_client
+        self.agent_config = agent_config or {}
+        self.enabled_tools = self.agent_config.get("enabled_tools") or ["hangup", "transfer_to_number", "transfer_to_human"]
+        self.rag_collection_id = self.agent_config.get("rag_collection_id")
+        self._rag_cache = {}
+        self.call_should_end = False
+        self._flush_turn_count = 0
+        self._flush_every_n_turns = 6
+
+        # Groq tools schema built from enabled_tools
+        self.tools = self._build_tools_schema()
         
         # Conversation state - ISOLATED per call instance
         # Each call has its own conversation history with no sharing
@@ -78,6 +91,125 @@ class SimpleLLMHandler(FrameProcessor):
         # Timing metrics for diagnostics
         self._last_chunk_time = None
         self._first_chunk_time = None
+
+    def _build_tools_schema(self):
+        """Build the Groq `tools` schema list from enabled_tools in agent_config."""
+        all_tools = {
+            "hangup": {
+                "type": "function",
+                "function": {
+                    "name": "hangup",
+                    "description": "End the call gracefully when the user says goodbye or wants to hang up.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "reason": {"type": "string", "description": "Reason for ending the call"}
+                        },
+                        "required": [],
+                    },
+                },
+            },
+            "transfer_to_number": {
+                "type": "function",
+                "function": {
+                    "name": "transfer_to_number",
+                    "description": "Transfer the call to a specific phone number.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "phone_number": {"type": "string", "description": "Destination phone number"}
+                        },
+                        "required": ["phone_number"],
+                    },
+                },
+            },
+            "transfer_to_human": {
+                "type": "function",
+                "function": {
+                    "name": "transfer_to_human",
+                    "description": "Transfer the call to a human agent.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "department": {"type": "string", "description": "Department to transfer to"}
+                        },
+                        "required": [],
+                    },
+                },
+            },
+        }
+        return [all_tools[name] for name in self.enabled_tools if name in all_tools]
+
+    async def flush_conversation(self, session_id=None):
+        """Flush buffered conversation_history to Main App and clear the buffer."""
+        sid = session_id or self.session_id
+        if not self.conversation_history:
+            return
+        try:
+            from clients.main_app_client import MainAppClient
+            main_app_client = MainAppClient()
+            await main_app_client.save_conversation_batch(sid, list(self.conversation_history))
+            self.conversation_history.clear()
+            self._flush_turn_count = 0
+            logger.info(f"[CALL:{self.call_id}] 📤 Flushed conversation history for session {sid}")
+        except Exception as e:
+            logger.error(f"[CALL:{self.call_id}] Failed to flush conversation history: {e}")
+
+    def get_conversation_history(self):
+        """Return current buffered conversation history (used at call teardown)."""
+        return list(self.conversation_history)
+
+    async def _query_rag_context(self, user_content: str):
+        """Query RAG/knowledge base for the current turn, with an in-memory cache.
+
+        Skips the RAG call entirely when rag_collection_id is empty/None, and
+        caches results per normalized query text within this call/session to
+        avoid duplicate lookups (per agent_config.rag_collection_id).
+        """
+        if not self.rag_collection_id:
+            return None
+        cache_key = user_content.strip().lower()
+        if cache_key in self._rag_cache:
+            logger.info(f"[CALL:{self.call_id}] RAG cache hit for query")
+            return self._rag_cache[cache_key]
+        try:
+            from clients.main_app_client import MainAppClient
+            main_app_client = MainAppClient()
+            rag_result = await main_app_client.query_rag(
+                query=user_content, collection_id=self.rag_collection_id
+            )
+            context = (rag_result or {}).get("context") if isinstance(rag_result, dict) else rag_result
+            self._rag_cache[cache_key] = context
+            return context
+        except Exception as e:
+            logger.error(f"[CALL:{self.call_id}] RAG query failed: {e}")
+            return None
+
+    async def _execute_tool_call(self, tool_call):
+        """Execute a Groq tool call via MainAppClient and return a natural-language result."""
+        tool_name = tool_call.function.name
+        try:
+            import json as _json
+            arguments = _json.loads(tool_call.function.arguments or "{}")
+        except Exception:
+            arguments = {}
+
+        try:
+            from clients.main_app_client import MainAppClient
+            main_app_client = MainAppClient()
+            result = await main_app_client.execute_tool(self.session_id, tool_name, arguments)
+        except Exception as e:
+            logger.error(f"[CALL:{self.call_id}] execute_tool failed for {tool_name}: {e}")
+            result = None
+
+        if tool_name == "hangup":
+            self.call_should_end = True
+
+        if isinstance(result, dict):
+            return result.get("message") or result.get("result") or "Okay."
+        if isinstance(result, str):
+            return result
+        return "Okay."
     
     async def _process_transcription(self):
         """Process user input and stream LLM response"""
@@ -102,8 +234,68 @@ class SimpleLLMHandler(FrameProcessor):
             # Add to history
             self.conversation_history.append({"role": "user", "content": user_content})
             
+            # RAG: inject knowledge base context for this turn if configured
+            user_text = user_content
+            rag_context = await self._query_rag_context(user_text)
+            turn_system_message = self.system_message
+            if rag_context:
+                turn_system_message = (
+                    f"{self.system_message}\n\nRelevant knowledge base context:\n{rag_context}"
+                )
+
             # Build messages - system + history
             messages = [
+                {"role": "system", "content": turn_system_message},
+            ] + [
+                m for m in self.conversation_history if m.get("role") != "system"
+            ]
+
+            # Call Groq with tools + tool_choice="auto" so the model can invoke
+            # hangup / transfer_to_number / transfer_to_human instead of emitting
+            # raw JSON to the transcript.
+            tool_response = await self.groq_client.chat.completions.create(
+                model=self.llm_engine_model,
+                messages=messages,
+                tools=self.tools,
+                tool_choice="auto",
+                max_tokens=500,
+            )
+            tool_message = tool_response.choices[0].message
+            tool_calls = getattr(tool_message, "tool_calls", None)
+
+            if tool_calls:
+                # Buffer the user's turn before handling tool calls so persistence
+                # captures the full exchange.
+                self.conversation_history.append({"role": "user", "content": user_text})
+                # Never forward raw tool_call JSON/XML to TTS - execute the tool
+                # and only speak the resulting natural-language text.
+                for tool_call in tool_calls:
+                    result_text = await self._execute_tool_call(tool_call)
+                    self.conversation_history.append(
+                        {"role": "assistant", "content": result_text}
+                    )
+                    await self.push_frame(TTSSpeakFrame(result_text), FrameDirection.DOWNSTREAM)
+
+                if self.call_should_end:
+                    # Hangup tool invoked (or goodbye intent handled by the tool):
+                    # wait for the final TTS frame to finish, then signal the
+                    # pipeline/websocket to end the call gracefully. agent_creation.py's
+                    # websocket_endpoint watches call_should_end (not just
+                    # UserStoppedSpeakingFrame) to close the call after the bot
+                    # finishes speaking.
+                    await self.push_frame(TTSStoppedFrame(), FrameDirection.DOWNSTREAM)
+                    await self.push_frame(BotStoppedSpeakingFrame(), FrameDirection.DOWNSTREAM)
+                    await self.flush_conversation()
+                    logger.info(
+                        f"[CALL:{self.call_id}] 📴 Hangup tool triggered - call will end after final TTS"
+                    )
+
+                self._flush_turn_count += 1
+                if self._flush_turn_count >= self._flush_every_n_turns:
+                    await self.flush_conversation()
+                return
+
+            _legacy_messages = [
                 {"role": "system", "content": self.system_message}
             ] + self.conversation_history
             

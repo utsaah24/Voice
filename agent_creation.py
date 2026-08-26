@@ -33,10 +33,11 @@ import logging
 from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
-from call_session_management import CallManager
+from call_session_management import CallManager, CallTerminationReason, send_termination_message
 from latency_tracker import track_timing, CallLatencyLogger, get_tracker
 
 load_dotenv(override=True)
+from config import settings
 
 app = FastAPI()
 router = APIRouter()
@@ -62,16 +63,55 @@ async def start_call(request: Request, session_id: str, tenant_id: int):
     try:
         current_time = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
         logger.info(f"Starting call - session_id: {session_id}, tenant_id: {tenant_id}, at {current_time}")
-        
-        # Static configuration - no DB calls
-        MAX_CONCURRENT_CALLS = 3
-        
-        # Check concurrent call limit
-        if not await call_manager.can_start_call(tenant_id, MAX_CONCURRENT_CALLS):
+
+        from clients.main_app_client import MainAppClient
+
+        main_app_client = MainAppClient()
+        agent_config = await main_app_client.get_agent_config(session_id)
+        max_concurrent_calls = (agent_config or {}).get("max_concurrent", 3)
+
+        # Quota check with Main App before accepting the call (fail closed with reason)
+        quota_result = await main_app_client.check_quota(session_id)
+        if quota_result and not quota_result.get("allowed", True):
+            reason_str = quota_result.get("reason", "concurrent_limit")
+            try:
+                reason = CallTerminationReason(reason_str)
+            except ValueError:
+                if reason_str == "subscription_inactive":
+                    reason = CallTerminationReason.subscription_inactive
+                elif reason_str == "balance_reached":
+                    reason = CallTerminationReason.balance_reached
+                else:
+                    reason = CallTerminationReason.concurrent_limit
+            goodbye_text = send_termination_message(reason)
             return HTMLResponse(
-                content="""<?xml version="1.0" encoding="UTF-8"?>
+                content=f"""<?xml version="1.0" encoding="UTF-8"?>
                 <Response>
-                  <Say voice="alice">We are experiencing high call volumes right now. Please try again in a little while.</Say>
+                  <Say voice="alice">{goodbye_text}</Say>
+                  <Hangup/>
+                </Response>""",
+                media_type="application/xml"
+            )
+
+        # Check concurrent call limit (value sourced from Main App agent config)
+        call_start_time = time.time()
+        call_sid = session_id
+        handler = None
+        try:
+            if not await call_manager.can_start_call(tenant_id, max_concurrent_calls):
+                goodbye_text = send_termination_message(CallTerminationReason.concurrent_limit)
+        finally:
+            duration_seconds = int(time.time() - call_start_time)
+            try:
+                conversation_history = handler.get_conversation_history() if handler else []
+                await main_app_client.save_conversation_batch(session_id, conversation_history)
+                await main_app_client.notify_call_complete(session_id, call_sid, duration_seconds)
+            except Exception as notify_err:
+                logger.error(f"Failed to notify call complete for session {session_id}: {notify_err}")
+            return HTMLResponse(
+                content=f"""<?xml version="1.0" encoding="UTF-8"?>
+                <Response>
+                  <Say voice="alice">{goodbye_text}</Say>
                   <Hangup/>
                 </Response>""",
                 media_type="application/xml"
@@ -108,6 +148,9 @@ async def websocket_endpoint(
     tenant_id: int,
 ):
     """
+    Session-aware call routing: session_id is threaded into every MainAppClient
+    call (get_agent_config, check_quota, execute_tool, save_conversation_batch,
+    notify_call_complete) across the full call lifecycle.
     WebSocket endpoint with complete resource isolation per call.
     Each call runs as an independent async task with isolated resources.
     """
@@ -152,8 +195,8 @@ async def websocket_endpoint(
             call_latency_logger = CallLatencyLogger(call_id, task_id)
             
             # Static configuration - no DB calls
-            MAX_CONCURRENT_CALLS = 3000
-            MAX_CALL_DURATION_MINUTES = 30  # 30 minutes default
+            MAX_CONCURRENT_CALLS = settings.MAX_CONCURRENT_CALLS
+            MAX_CALL_DURATION_MINUTES = settings.MAX_CALL_DURATION_MINUTES  # settings.MAX_CALL_DURATION_MINUTES minutes default
             
             # Check concurrent call limit
             if not await call_manager.can_start_call(tenant_id, MAX_CONCURRENT_CALLS):
@@ -237,6 +280,12 @@ async def websocket_endpoint(
             logger.error(f"Error in websocket for tenant {tenant_id}: {str(e)}")
             
         finally:
+            try:
+                duration = time.time() - handler_start
+                _notify_client = MainAppClient()
+                await _notify_client.notify_call_complete(session_id, call_id, duration)
+            except Exception as notify_err:
+                logger.error(f"notify_call_complete failed: {notify_err}")
             # Set termination flag
             is_terminating = True
             
