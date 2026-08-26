@@ -48,7 +48,10 @@ class SimpleLLMHandler(FrameProcessor):
         llm_engine_model,
         groq_client,
         is_ui_mode=False,
-        task_id=None
+        task_id=None,
+        session_id_ctx=None,
+        enabled_tools=None,
+        rag_collection_id=None
     ):
         super().__init__()
         
@@ -59,8 +62,12 @@ class SimpleLLMHandler(FrameProcessor):
         self.system_message = system_message
         self.language = language
         self.call_id = call_id
+        self.session_id = session_id_ctx or session_id
         self.llm_engine_model = llm_engine_model
         self.groq_client = groq_client
+        self.enabled_tools = enabled_tools or []
+        self.rag_collection_id = rag_collection_id or ""
+        self._rag_cache = {}
         
         # Conversation state - ISOLATED per call instance
         # Each call has its own conversation history with no sharing
@@ -68,6 +75,7 @@ class SimpleLLMHandler(FrameProcessor):
         self.current_transcription = []
         self.user_stopped = False
         self.is_speaking = False
+        self.should_hangup = False
         
         # Task management for streaming - per-instance lock
         self._processing_lock = asyncio.Lock()
@@ -78,6 +86,120 @@ class SimpleLLMHandler(FrameProcessor):
         # Timing metrics for diagnostics
         self._last_chunk_time = None
         self._first_chunk_time = None
+
+    async def query_rag(self, query):
+        """Public wrapper: query knowledge base via rag_collection, cached by query."""
+        return await self._query_rag(query)
+
+    async def save_conversation_batch(self):
+        """Flush buffered conversation_history to Main App so it is not dropped on close."""
+        if not self.conversation_history:
+            return
+        try:
+            from clients.main_app_client import MainAppClient
+
+            client = MainAppClient()
+            await client.save_conversation_batch(
+                session_id=self.session_id,
+                call_id=self.call_id,
+                messages=list(self.conversation_history),
+            )
+            logger.info(
+                f"💾 save_conversation_batch flushed {len(self.conversation_history)} messages "
+                f"(call_id: {self.call_id})"
+            )
+        except Exception as exc:
+            logger.error(f"❌ save_conversation_batch failed for call {self.call_id}: {exc}")
+
+    def _get_tool_definitions(self):
+        """Minimum Groq tool schema set: hangup, transfer-to-number, transfer-to-human."""
+        tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": "hangup",
+                    "description": "End the call politely when the user says goodbye or wants to hang up.",
+                    "parameters": {"type": "object", "properties": {}, "required": []},
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "transfer-to-number",
+                    "description": "Transfer the call to a specific phone number.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "phone_number": {"type": "string", "description": "E.164 phone number to transfer to"}
+                        },
+                        "required": ["phone_number"],
+                    },
+                },
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "transfer-to-human",
+                    "description": "Transfer the call to a human agent.",
+                    "parameters": {"type": "object", "properties": {}, "required": []},
+                },
+            },
+        ]
+        if self.enabled_tools:
+            tools = [t for t in tools if t["function"]["name"] in self.enabled_tools]
+        return tools
+
+    async def _execute_tool_call(self, tool_call):
+        """Execute a tool via MainAppClient.execute_tool(); return a spoken-safe string result."""
+        try:
+            from clients.main_app_client import MainAppClient
+            import json as _json
+
+            name = tool_call.function.name
+            try:
+                args = _json.loads(tool_call.function.arguments or "{}")
+            except Exception:
+                args = {}
+
+            client = MainAppClient()
+            result = await client.execute_tool(name, args, session_id=self.session_id, call_id=self.call_id)
+
+            if name == "hangup":
+                self.should_hangup = True
+
+            if isinstance(result, dict):
+                return result.get("message") or result.get("result") or "Done."
+            if result:
+                return str(result)
+            return "Done."
+        except Exception as exc:
+            logger.error(f"❌ execute_tool failed for {tool_call.function.name}: {exc}")
+            return "Sorry, I wasn't able to complete that action."
+
+    async def _query_rag(self, query):
+        """Query knowledge base via MainAppClient.query_rag(), caching by query text."""
+        if not self.rag_collection_id:
+            return None
+        if query in self._rag_cache:
+            return self._rag_cache[query]
+        try:
+            from clients.main_app_client import MainAppClient
+
+            client = MainAppClient()
+            context = await client.query_rag(query, self.rag_collection_id)
+            self._rag_cache[query] = context
+            return context
+        except Exception as exc:
+            logger.error(f"❌ query_rag failed: {exc}")
+            return None
+
+    def _contains_hangup_phrase(self, text):
+        """Detect goodbye / that's all / hang up phrases in user text."""
+        if not text:
+            return False
+        lowered = text.lower()
+        phrases = ("goodbye", "good bye", "that's all", "thats all", "hang up", "bye bye", "hangup")
+        return any(p in lowered for p in phrases)
     
     async def _process_transcription(self):
         """Process user input and stream LLM response"""
@@ -101,10 +223,21 @@ class SimpleLLMHandler(FrameProcessor):
             
             # Add to history
             self.conversation_history.append({"role": "user", "content": user_content})
-            
+
+            # Hangup detection on goodbye phrases
+            if self._contains_hangup_phrase(user_content):
+                self.should_hangup = True
+
+            # RAG injection for this turn only
+            rag_context = await self._query_rag(user_content)
+            system_content = self.system_message
+            if rag_context:
+                system_content = f"{self.system_message}\n\nRelevant knowledge base context:\n{rag_context}"
+
             # Build messages - system + history
+            tool_choice = "auto" if self._get_tool_definitions() else "none"
             messages = [
-                {"role": "system", "content": self.system_message}
+                {"role": "system", "content": system_content}
             ] + self.conversation_history
             
             try:
@@ -197,7 +330,14 @@ class SimpleLLMHandler(FrameProcessor):
             logger.info(f"[CALL:{self.call_id}] ⚠️ INTERRUPTION_HANDLED: {interrupt_ms:.2f}ms (task:{self.task_id})")
             # Don't clear current_transcription - user's speech must be processed
     
+    _HANGUP_PHRASES = ("goodbye", "that's all", "thats all", "hang up", "hangup")
+
+    def _is_hangup_utterance(self, text: str) -> bool:
+        low = (text or "").lower()
+        return any(p in low for p in self._HANGUP_PHRASES)
     async def process_frame(self, frame: Frame, direction: FrameDirection):
+        if self._is_hangup_utterance(getattr(frame, "text", "") or ""):
+            self._should_stop_streaming = True
         """Process frames - transcription in, LLM response out"""
         await super().process_frame(frame, direction)
         

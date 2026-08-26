@@ -37,6 +37,7 @@ from call_session_management import CallManager
 from latency_tracker import track_timing, CallLatencyLogger, get_tracker
 
 load_dotenv(override=True)
+from config import settings
 
 app = FastAPI()
 router = APIRouter()
@@ -63,9 +64,32 @@ async def start_call(request: Request, session_id: str, tenant_id: int):
         current_time = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
         logger.info(f"Starting call - session_id: {session_id}, tenant_id: {tenant_id}, at {current_time}")
         
-        # Static configuration - no DB calls
-        MAX_CONCURRENT_CALLS = 3
-        
+        # Config-driven concurrent call limit (Main App settings)
+        MAX_CONCURRENT_CALLS = getattr(settings, "MAX_CONCURRENT_CALLS", 3)
+
+        # Check quota before accepting the stream (fail closed on quota/subscription issues)
+        try:
+            from clients.main_app_client import MainAppClient
+
+            quota_client = MainAppClient()
+            quota_result = await quota_client.check_quota(session_id=session_id, tenant_id=tenant_id)
+        except Exception as exc:
+            logger.error(f"❌ check_quota failed for session {session_id}, tenant {tenant_id}: {exc}")
+            quota_result = None
+
+        if quota_result is not None and not quota_result.get("allowed", True):
+            reason_message = quota_result.get(
+                "message", "We are unable to connect your call right now."
+            )
+            return HTMLResponse(
+                content=f"""<?xml version="1.0" encoding="UTF-8"?>
+                <Response>
+                  <Say voice="alice">{reason_message}</Say>
+                  <Hangup/>
+                </Response>""",
+                media_type="application/xml"
+            )
+
         # Check concurrent call limit
         if not await call_manager.can_start_call(tenant_id, MAX_CONCURRENT_CALLS):
             return HTMLResponse(
@@ -100,6 +124,33 @@ async def start_call(request: Request, session_id: str, tenant_id: int):
             </Response>""",
             media_type="application/xml"
         )
+
+async def _flush_conversation_history(llm_handler, session_id, tenant_id):
+    """Persist buffered conversation_history so it is not dropped on websocket close."""
+    if llm_handler is None:
+        return
+    conversation_history = getattr(llm_handler, "conversation_history", None)
+    if not conversation_history:
+        return
+    try:
+        if hasattr(llm_handler, "save_conversation_batch"):
+            await llm_handler.save_conversation_batch()
+        else:
+            from clients.main_app_client import MainAppClient
+
+            client = MainAppClient()
+            await client.save_conversation_batch(
+                session_id=session_id,
+                call_id=getattr(llm_handler, "call_id", None),
+                messages=list(conversation_history),
+            )
+        logger.info(
+            f"💾 conversation_history flushed for session {session_id} "
+            f"(tenant {tenant_id}, {len(conversation_history)} messages)"
+        )
+    except Exception as exc:
+        logger.error(f"❌ Failed to flush conversation_history for session {session_id}: {exc}")
+
 
 @router.websocket("/call-chat/{session_id}/{tenant_id}")
 async def websocket_endpoint(
@@ -152,7 +203,7 @@ async def websocket_endpoint(
             call_latency_logger = CallLatencyLogger(call_id, task_id)
             
             # Static configuration - no DB calls
-            MAX_CONCURRENT_CALLS = 3000
+            MAX_CONCURRENT_CALLS = settings.MAX_CONCURRENT_CALLS
             MAX_CALL_DURATION_MINUTES = 30  # 30 minutes default
             
             # Check concurrent call limit
@@ -237,6 +288,12 @@ async def websocket_endpoint(
             logger.error(f"Error in websocket for tenant {tenant_id}: {str(e)}")
             
         finally:
+            try:
+                duration = time.time() - handler_start
+                _notify_client = MainAppClient()
+                await _notify_client.notify_call_complete(session_id, call_id, duration)
+            except Exception as notify_err:
+                logger.error(f"notify_call_complete failed: {notify_err}")
             # Set termination flag
             is_terminating = True
             

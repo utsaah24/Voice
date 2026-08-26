@@ -30,6 +30,8 @@ logger = logging.getLogger(__name__)
 
 load_dotenv()
 
+ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
+
 # ==================== STATIC CONFIGURATION ====================
 
 STATIC_CONFIG = {
@@ -87,6 +89,52 @@ def create_simple_llm():
     from groq import Groq
     
     return Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+
+# ==================== DYNAMIC AGENT CONFIG ====================
+
+async def get_agent_config(session_id):
+    """
+    Load per-tenant agent config from Main App (MainAppClient.get_agent_config).
+    Fails closed (raises) if Main App is unreachable, unless ENVIRONMENT=development,
+    in which case STATIC_CONFIG is used as fallback.
+    """
+    try:
+        from clients.main_app_client import MainAppClient
+
+        client = MainAppClient()
+        config = await client.get_agent_config(session_id)
+        if not config:
+            raise RuntimeError("Main App returned empty agent config")
+
+        return {
+            "system_prompt": config.get("system_prompt", STATIC_CONFIG["system_prompt"]),
+            "welcome_message": config.get("welcome_message", STATIC_CONFIG["welcome_message"]),
+            "language": config.get("language", STATIC_CONFIG["language"]),
+            "llm_model": config.get("llm_model", STATIC_CONFIG["llm_config"]["model"]),
+            "tts_provider": config.get("tts_provider", STATIC_CONFIG["tts_config"]["provider"]),
+            "tts_voice": config.get("tts_voice", STATIC_CONFIG["tts_config"]["voice_id"]),
+            "enabled_tools": config.get("enabled_tools", []),
+            "rag_collection_id": config.get("rag_collection_id", ""),
+        }
+    except Exception as exc:
+        if ENVIRONMENT == "development":
+            logger.warning(
+                f"⚠️ get_agent_config failed for session {session_id}, "
+                f"falling back to STATIC_CONFIG (development only): {exc}"
+            )
+            return {
+                "system_prompt": STATIC_CONFIG["system_prompt"],
+                "welcome_message": STATIC_CONFIG["welcome_message"],
+                "language": STATIC_CONFIG["language"],
+                "llm_model": STATIC_CONFIG["llm_config"]["model"],
+                "tts_provider": STATIC_CONFIG["tts_config"]["provider"],
+                "tts_voice": STATIC_CONFIG["tts_config"]["voice_id"],
+                "enabled_tools": [],
+                "rag_collection_id": "",
+            }
+        logger.error(f"❌ get_agent_config failed for session {session_id}, failing closed: {exc}")
+        raise
 
 
 # ==================== SIMPLIFIED BOT RUNNER ====================
