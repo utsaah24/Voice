@@ -35,8 +35,10 @@ from dotenv import load_dotenv
 logger = logging.getLogger(__name__)
 from call_session_management import CallManager
 from latency_tracker import track_timing, CallLatencyLogger, get_tracker
+from clients.main_app_client import MainAppClient, CallTerminationReason, send_termination_message
 
 load_dotenv(override=True)
+from config import settings
 
 app = FastAPI()
 router = APIRouter()
@@ -62,12 +64,41 @@ async def start_call(request: Request, session_id: str, tenant_id: int):
     try:
         current_time = datetime.now(timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S")
         logger.info(f"Starting call - session_id: {session_id}, tenant_id: {tenant_id}, at {current_time}")
-        
-        # Static configuration - no DB calls
-        MAX_CONCURRENT_CALLS = 3
-        
+        call_start_time = time.time()
+
+        # Load call limits from Main App (session/tenant-scoped), fall back to configured default
+        MAX_CONCURRENT_CALLS = settings.MAX_CONCURRENT_CALLS
+        try:
+            agent_config = await MainAppClient().get_agent_config(session_id)
+            if agent_config and agent_config.get("max_concurrent"):
+                MAX_CONCURRENT_CALLS = agent_config["max_concurrent"]
+        except Exception as e:
+            logger.error(f"get_agent_config failed for session {session_id} in start_call: {e}")
+
+        # Verify quota (concurrent limit, subscription, balance) with Main App
+        try:
+            quota_result = await MainAppClient().check_quota(session_id, tenant_id)
+            if quota_result and not quota_result.get("allowed", True):
+                logger.warning(f"Quota check failed for session {session_id}: {quota_result}")
+                return HTMLResponse(
+                    content="""<?xml version="1.0" encoding="UTF-8"?>
+                    <Response>
+                      <Say voice="alice">We are unable to connect your call at this time.</Say>
+                      <Hangup/>
+                    </Response>""",
+                    media_type="application/xml"
+                )
+        except Exception as e:
+            logger.error(f"check_quota failed for session {session_id} in start_call: {e}")
+
         # Check concurrent call limit
         if not await call_manager.can_start_call(tenant_id, MAX_CONCURRENT_CALLS):
+            call_id = session_id  # call_id used consistently instead of call_sid
+            duration_seconds = time.time() - call_start_time
+            try:
+                await MainAppClient().notify_call_complete(session_id, call_id, duration_seconds)
+            except Exception as e:
+                logger.error(f"notify_call_complete failed for session {session_id}: {e}")
             return HTMLResponse(
                 content="""<?xml version="1.0" encoding="UTF-8"?>
                 <Response>
@@ -152,8 +183,8 @@ async def websocket_endpoint(
             call_latency_logger = CallLatencyLogger(call_id, task_id)
             
             # Static configuration - no DB calls
-            MAX_CONCURRENT_CALLS = 3000
-            MAX_CALL_DURATION_MINUTES = 30  # 30 minutes default
+            MAX_CONCURRENT_CALLS = settings.MAX_CONCURRENT_CALLS
+            MAX_CALL_DURATION_MINUTES = settings.MAX_CALL_DURATION_MINUTES  # settings.MAX_CALL_DURATION_MINUTES minutes default
             
             # Check concurrent call limit
             if not await call_manager.can_start_call(tenant_id, MAX_CONCURRENT_CALLS):
@@ -237,6 +268,12 @@ async def websocket_endpoint(
             logger.error(f"Error in websocket for tenant {tenant_id}: {str(e)}")
             
         finally:
+            try:
+                duration = time.time() - handler_start
+                _notify_client = MainAppClient()
+                await _notify_client.notify_call_complete(session_id, call_id, duration)
+            except Exception as notify_err:
+                logger.error(f"notify_call_complete failed: {notify_err}")
             # Set termination flag
             is_terminating = True
             

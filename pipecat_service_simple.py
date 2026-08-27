@@ -24,6 +24,7 @@ from pipecat.services.groq.stt import GroqSTTService
 from pipecat.transcriptions.language import Language
 from pipecat.audio.filters.noisereduce_filter import NoisereduceFilter
 from latency_tracker import CallLatencyLogger
+from clients.main_app_client import MainAppClient
 import time
 
 logger = logging.getLogger(__name__)
@@ -99,11 +100,85 @@ async def run_bot_call_voice(
     call_id
 ):
     """
-    Simplified voice bot runner - static config, no DB dependencies
+    Voice bot runner - loads dynamic agent config from Main App per session.
     Each call runs in complete isolation with dedicated resources.
     """
     try:
         task_id = id(asyncio.current_task())
+
+        main_app_client = MainAppClient()
+        agent_config = None
+        try:
+            agent_config = await main_app_client.get_agent_config(session_id)
+        except Exception as e:
+            logger.error(f"get_agent_config failed for session {session_id}: {e}")
+            if os.getenv("ENVIRONMENT") == "development":
+                logger.warning(f"Falling back to STATIC_CONFIG for session {session_id} (development only)")
+                agent_config = None
+            else:
+                logger.error(f"Failing closed for session {session_id}: Main App unreachable")
+                try:
+                    await websocket_client.close()
+                except Exception:
+                    pass
+                return
+
+        if agent_config:
+            system_prompt = agent_config.get("system_prompt", STATIC_CONFIG["system_prompt"])
+            welcome_message = agent_config.get("welcome_message", STATIC_CONFIG["welcome_message"])
+            language = agent_config.get("language", STATIC_CONFIG["language"])
+            llm_model = agent_config.get("llm_model", STATIC_CONFIG["llm_config"]["model"])
+            tts_provider = agent_config.get("tts_provider", STATIC_CONFIG["tts_config"]["provider"])
+            tts_voice = agent_config.get("tts_voice", STATIC_CONFIG["tts_config"]["voice_id"])
+            enabled_tools = agent_config.get("enabled_tools")
+            rag_collection_id = agent_config.get("rag_collection_id")
+        else:
+            system_prompt = STATIC_CONFIG["system_prompt"]
+            welcome_message = STATIC_CONFIG["welcome_message"]
+            language = STATIC_CONFIG["language"]
+            llm_model = STATIC_CONFIG["llm_config"]["model"]
+            tts_provider = STATIC_CONFIG["tts_config"]["provider"]
+            tts_voice = STATIC_CONFIG["tts_config"]["voice_id"]
+            enabled_tools = None
+            rag_collection_id = None
+
+        # ==================== DYNAMIC AGENT CONFIG ====================
+        agent_config = None
+        try:
+            agent_config = await MainAppClient().get_agent_config(session_id)
+        except Exception as e:
+            logger.error(f"❌ get_agent_config failed for session {session_id}: {e}")
+            if os.getenv("ENVIRONMENT") == "development":
+                agent_config = None
+            else:
+                logger.error("Failing closed: aborting call because Main App config is unavailable")
+                try:
+                    await websocket_client.close()
+                except Exception:
+                    pass
+                return
+
+        if not agent_config:
+            if os.getenv("ENVIRONMENT") == "development":
+                logger.warning("⚠️ Falling back to STATIC_CONFIG (development mode)")
+                agent_config = STATIC_CONFIG
+            else:
+                logger.error("Failing closed: no agent config returned by Main App")
+                try:
+                    await websocket_client.close()
+                except Exception:
+                    pass
+                return
+
+        system_prompt = agent_config.get("system_prompt", STATIC_CONFIG["system_prompt"])
+        welcome_message = agent_config.get("welcome_message", STATIC_CONFIG["welcome_message"])
+        llm_model = agent_config.get("llm_model", STATIC_CONFIG["llm_config"]["model"])
+        tts_provider = agent_config.get("tts_provider", STATIC_CONFIG["tts_config"]["provider"])
+        tts_voice = agent_config.get("tts_voice", STATIC_CONFIG["tts_config"]["voice_id"])
+        language = agent_config.get("language", STATIC_CONFIG["language"])
+        enabled_tools = agent_config.get("enabled_tools", [])
+        rag_collection_id = agent_config.get("rag_collection_id")
+
         logger.info(f"🚀 Starting simplified voice bot - call_id: {call_id}, session: {session_id}, task: {task_id}")
         
         # Initialize latency logger for this call

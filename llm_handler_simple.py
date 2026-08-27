@@ -23,8 +23,57 @@ from pipecat.frames.frames import (
     BotStoppedSpeakingFrame,
 )
 from pipecat.processors.frame_processor import FrameProcessor, FrameDirection
+from pipecat.frames.frames import EndFrame
+import json
+from clients.main_app_client import MainAppClient, CallTerminationReason
 
 logger = logging.getLogger(__name__)
+
+# ==================== TOOL DEFINITIONS ====================
+DEFAULT_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "hangup",
+            "description": "End the call/conversation, e.g. when the user says goodbye or asks to end the call.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "reason": {"type": "string", "description": "Reason for ending the call"}
+                },
+                "required": []
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "transfer_to_number",
+            "description": "Transfer the call to a specific phone number.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "phone_number": {"type": "string", "description": "The phone number to transfer to"}
+                },
+                "required": ["phone_number"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "transfer_to_human",
+            "description": "Transfer the call to a human agent.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "department": {"type": "string", "description": "Department to transfer to, if known"}
+                },
+                "required": []
+            }
+        }
+    }
+]
 
 
 class SimpleLLMHandler(FrameProcessor):
@@ -48,7 +97,9 @@ class SimpleLLMHandler(FrameProcessor):
         llm_engine_model,
         groq_client,
         is_ui_mode=False,
-        task_id=None
+        task_id=None,
+        rag_collection_id=None,
+        enabled_tools=None
     ):
         super().__init__()
         
@@ -59,16 +110,86 @@ class SimpleLLMHandler(FrameProcessor):
         self.system_message = system_message
         self.language = language
         self.call_id = call_id
+        self.session_id = session_id
         self.llm_engine_model = llm_engine_model
         self.groq_client = groq_client
-        
+
+        # Hangup / termination state
+        self._should_hangup = False
+        self._pending_termination_reason = None
+        self.main_app_client = MainAppClient()
+
+        # RAG / tools configuration from Main App
+        self.rag_collection_id = rag_collection_id
+        self.tool_definitions = enabled_tools if enabled_tools else DEFAULT_TOOLS
+        self._rag_cache = {}
+
+        # Conversation persistence
+        self.conversation_history = []
+        self._unflushed_history = []
+        self._history_flush_threshold = 6
+
+    async def flush_history(self):
+        """Flush any buffered conversation history to Main App."""
+        if not self._unflushed_history:
+            return
+        batch = list(self._unflushed_history)
+        self._unflushed_history = []
+        try:
+            await self.main_app_client.save_conversation_batch(
+                self.session_id, self.call_id, batch
+            )
+        except Exception as e:
+            logger.warning(f"save_conversation_batch failed for session {self.session_id}: {e}")
+            # Put entries back so they are not silently lost
+            self._unflushed_history = batch + self._unflushed_history
+
+    async def _record_turn(self, role, content):
+        """Append a turn to conversation history and flush when threshold reached."""
+        entry = {"role": role, "content": content, "timestamp": time.time()}
+        self.conversation_history.append(entry)
+        self._unflushed_history.append(entry)
+        if len(self._unflushed_history) >= self._history_flush_threshold:
+            await self.flush_history()
+
+    async def _get_rag_context(self, user_content):
+        """Fetch RAG context for the user query, caching by normalized query."""
+        if not self.rag_collection_id:
+            return None
+        normalized_query = (user_content or "").strip().lower()
+        if not normalized_query:
+            return None
+        if normalized_query in self._rag_cache:
+            return self._rag_cache[normalized_query]
+        try:
+            rag_result = await self.main_app_client.query_rag(
+                normalized_query, self.rag_collection_id, session_id=self.session_id
+            )
+            context = rag_result.get("context") if isinstance(rag_result, dict) else rag_result
+            self._rag_cache[normalized_query] = context
+            return context
+        except Exception as e:
+            logger.warning(f"RAG query failed for session {self.session_id}: {e}")
+            return None
+        self.rag_collection_id = rag_collection_id
+        self._rag_cache = {}
+        enabled_tool_names = set(enabled_tools or [])
+        if enabled_tool_names:
+            self.tools = [t for t in DEFAULT_TOOLS if t["function"]["name"] in enabled_tool_names]
+        else:
+            self.tools = DEFAULT_TOOLS
+        self._main_app_client = MainAppClient()
+        self.should_hangup = False
+
         # Conversation state - ISOLATED per call instance
         # Each call has its own conversation history with no sharing
         self.conversation_history = [initial_message]
         self.current_transcription = []
         self.user_stopped = False
         self.is_speaking = False
-        
+        self._history_buffer = []
+        self._flush_threshold = 6
+
         # Task management for streaming - per-instance lock
         self._processing_lock = asyncio.Lock()
         self._should_stop_streaming = False
@@ -78,6 +199,66 @@ class SimpleLLMHandler(FrameProcessor):
         # Timing metrics for diagnostics
         self._last_chunk_time = None
         self._first_chunk_time = None
+
+    async def _query_rag_context(self, user_content):
+        """Query RAG/knowledge base for this turn, cached by normalized query."""
+        if not self.rag_collection_id:
+            return None
+        cache_key = user_content.strip().lower()
+        if cache_key in self._rag_cache:
+            return self._rag_cache[cache_key]
+        try:
+            rag_result = await self._main_app_client.query_rag(user_content, self.rag_collection_id)
+            context = rag_result.get("context") if isinstance(rag_result, dict) else rag_result
+            self._rag_cache[cache_key] = context
+            return context
+        except Exception as e:
+            logger.error(f"query_rag failed for session {self.session_id}: {e}")
+            return None
+
+    async def _execute_tool_call(self, tool_call):
+        """Execute a tool call via MainAppClient and return the tool result message."""
+        tool_name = tool_call.function.name
+        try:
+            tool_args = json.loads(tool_call.function.arguments or "{}")
+        except Exception:
+            tool_args = {}
+
+        if tool_name == "hangup":
+            self.should_hangup = True
+            result = {"status": "ok", "message": "Call will end after this response."}
+        elif tool_name == "transfer_to_number":
+            result = await self._main_app_client.execute_tool("transfer_to_number", tool_args, self.session_id)
+            self.should_hangup = True
+        elif tool_name == "transfer_to_human":
+            result = await self._main_app_client.execute_tool("transfer_to_human", tool_args, self.session_id)
+            self.should_hangup = True
+        else:
+            result = await self._main_app_client.execute_tool(tool_name, tool_args, self.session_id)
+
+        return {
+            "role": "tool",
+            "tool_call_id": tool_call.id,
+            "name": tool_name,
+            "content": json.dumps(result) if not isinstance(result, str) else result,
+        }
+
+    def _buffer_history(self, entry):
+        """Buffer a conversation entry and flush when threshold reached."""
+        self._history_buffer.append(entry)
+        if len(self._history_buffer) >= self._flush_threshold:
+            asyncio.create_task(self.flush_history())
+
+    async def flush_history(self):
+        """Flush buffered conversation history to Main App."""
+        if not self._history_buffer:
+            return
+        batch = self._history_buffer[:]
+        self._history_buffer.clear()
+        try:
+            await self._main_app_client.save_conversation_batch(self.session_id, self.call_id, batch)
+        except Exception as e:
+            logger.error(f"save_conversation_batch failed for session {self.session_id}: {e}")
     
     async def _process_transcription(self):
         """Process user input and stream LLM response"""
@@ -102,9 +283,16 @@ class SimpleLLMHandler(FrameProcessor):
             # Add to history
             self.conversation_history.append({"role": "user", "content": user_content})
             
+            # RAG injection for this turn only (skipped if rag_collection_id is empty)
+            rag_context = await self._query_rag_context(user_content)
+
             # Build messages - system + history
             messages = [
                 {"role": "system", "content": self.system_message}
+            ]
+            if rag_context:
+                messages.append({"role": "system", "content": f"Relevant knowledge base context:\n{rag_context}"})
+            messages += [
             ] + self.conversation_history
             
             try:
@@ -117,7 +305,7 @@ class SimpleLLMHandler(FrameProcessor):
                     model=self.llm_engine_model,
                     stream=True,
                     temperature=0.7,
-                    max_tokens=500
+                    tools=self.tool_definitions, tool_choice="auto", max_tokens=500
                 )
                 
                 # Collect and stream response in sentences

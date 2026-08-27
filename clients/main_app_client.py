@@ -3,10 +3,56 @@
 import httpx
 import os
 import logging
+from enum import Enum
 from typing import Dict, List, Optional
 from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
 
 logger = logging.getLogger(__name__)
+
+
+class CallTerminationReason(Enum):
+    """Reasons a call may be terminated by the platform (vs. user hangup)."""
+    CONCURRENT_LIMIT = "concurrent_limit"
+    SUBSCRIPTION_INACTIVE = "subscription_inactive"
+    BALANCE_EXHAUSTED = "balance_exhausted"
+    USER_HANGUP = "user_hangup"
+    TIMEOUT = "timeout"
+    ERROR = "error"
+
+
+TERMINATION_GOODBYE_MESSAGES = {
+    CallTerminationReason.CONCURRENT_LIMIT: "We are currently experiencing high call volume. Please try again shortly. Goodbye.",
+    CallTerminationReason.SUBSCRIPTION_INACTIVE: "Your subscription is currently inactive. Please contact support. Goodbye.",
+    CallTerminationReason.BALANCE_EXHAUSTED: "Your account balance has been reached. Please contact support. Goodbye.",
+    CallTerminationReason.USER_HANGUP: "Thank you for calling. Goodbye.",
+    CallTerminationReason.TIMEOUT: "This call has reached its maximum duration. Goodbye.",
+    CallTerminationReason.ERROR: "We are unable to continue this call at this time. Goodbye.",
+}
+
+
+async def send_termination_message(reason: "CallTerminationReason", websocket_or_task):
+    """
+    Speak the goodbye message matching the termination reason, then close the
+    call. `websocket_or_task` may be a PipelineTask (with push_frame) or a
+    raw websocket (with send_text/close); handle both.
+    """
+    from pipecat.frames.frames import TTSSpeakFrame, EndFrame
+
+    message = TERMINATION_GOODBYE_MESSAGES.get(
+        reason, TERMINATION_GOODBYE_MESSAGES[CallTerminationReason.ERROR]
+    )
+    try:
+        if hasattr(websocket_or_task, "push_frame"):
+            await websocket_or_task.push_frame(TTSSpeakFrame(message))
+            await websocket_or_task.push_frame(EndFrame())
+        elif hasattr(websocket_or_task, "close"):
+            try:
+                await websocket_or_task.send_text(message)
+            except Exception:
+                pass
+            await websocket_or_task.close()
+    except Exception as e:
+        logger.error(f"send_termination_message failed for reason {reason}: {e}")
 
 
 class MainAppClient:
@@ -89,15 +135,16 @@ class MainAppClient:
         retry=retry_if_exception_type((httpx.TimeoutException, httpx.NetworkError)),
         reraise=True
     )
-    async def check_quota(self, tenant_id: str) -> Dict:
+    async def check_quota(self, session_id: str, tenant_id: str) -> Dict:
         """
-        Check if tenant can make calls.
+        Check if tenant/session can make calls.
         
         Args:
+            session_id: Agent session ID (session-scoped quota routing)
             tenant_id: Tenant ID
             
         Returns:
-            Dict containing quota status:
+            Dict containing quota status keyed by call_id/session_id:
             {
                 "can_call": bool,
                 "remaining_minutes": int,
